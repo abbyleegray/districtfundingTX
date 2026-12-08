@@ -19,7 +19,7 @@ export function ExpenditureInputForm({ profile, context, onChange }: Props) {
   }
 
   return (
-    <div className="input-form">
+    <div className="input-form expenditure-input-form">
       <div className="section-note">
         Auto-filled from real statewide spending data for a district your size, grouped by PEIMS
         Function Code. Override any line with your district's actual budgeted amount — leave blank to
