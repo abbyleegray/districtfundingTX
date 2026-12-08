@@ -1,0 +1,6 @@
+{
+  "name": "real-district-simulator",
+  "private": true,
+  "type": "commonjs",
+  "description": "Standalone static app (no build step) - this file only exists so Node (validation/testing scripts) treats formula-engine.js as CommonJS instead of inheriting \"type\": \"module\" from the parent repo's package.json. Browsers ignore this file entirely."
+}
