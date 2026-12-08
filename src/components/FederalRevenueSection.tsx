@@ -73,7 +73,7 @@ export function FederalRevenueBreakdown({ inputs, rates }: { inputs: FederalReve
         <div className="total-label">Total Federal Revenue (Estimated)</div>
         <div className="total-value">{currency.format(result.total)}</div>
       </div>
-      <details className="result-section expenditure-section">
+      <details className="result-section">
         <summary>
           Federal revenue breakdown <span className="section-total">{currency.format(result.total)}</span>
         </summary>

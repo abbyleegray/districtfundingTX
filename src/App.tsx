@@ -80,8 +80,6 @@ function App() {
           <section className="panel panel-form">
             <h2>District builder</h2>
             <DistrictInputForm profile={profile} onChange={setProfile} />
-            <h2 className="expenditure-heading">Expenditure builder</h2>
-            <ExpenditureInputForm profile={expenditureProfile} context={expenditureContext} onChange={setExpenditureProfile} />
             <h2 className="expenditure-heading">Federal revenue (estimated)</h2>
             <FederalRevenueInputForm
               inputs={federalInputs}
@@ -89,6 +87,8 @@ function App() {
               onRatesChange={setFederalRates}
               onImpactAidChange={setImpactAidEligible}
             />
+            <h2 className="expenditure-heading">Expenditure builder</h2>
+            <ExpenditureInputForm profile={expenditureProfile} context={expenditureContext} onChange={setExpenditureProfile} />
           </section>
           <section className="panel panel-results">
             <div className="panel-tabs">
@@ -102,8 +102,8 @@ function App() {
             {tab === 'results' ? (
               <>
                 <ResultsBreakdown result={result} />
-                <ExpenditureBreakdown result={expenditureResult} />
                 <FederalRevenueBreakdown inputs={federalInputs} rates={federalRates} />
+                <ExpenditureBreakdown result={expenditureResult} />
               </>
             ) : (
               <MarginalCostChart profile={profile} />

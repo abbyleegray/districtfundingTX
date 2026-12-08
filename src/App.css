@@ -129,16 +129,21 @@
   padding: 8px 10px;
 }
 
+.expenditure-input-form details {
+  border-color: var(--expense-border);
+  background: var(--expense-bg);
+}
+
 .tag-expcode {
-  background: var(--revenue-border);
-  color: var(--overlay);
+  background: var(--expense-border);
+  color: var(--expense);
 }
 
 .btn-reset {
   align-self: flex-start;
   background: none;
-  border: 1px solid var(--overlay);
-  color: var(--overlay);
+  border: 1px solid var(--expense);
+  color: var(--expense);
   border-radius: 5px;
   padding: 3px 8px;
   font-size: 11px;
@@ -171,8 +176,11 @@
 }
 
 .section-note.tag-warning {
-  background: var(--warn-bg);
+  background: none;
+  border-left: 3px solid var(--warn);
   color: var(--warn);
+  border-radius: 0;
+  padding-left: 8px;
 }
 
 .tag {
@@ -314,11 +322,12 @@
 }
 
 .warning-row {
-  background: var(--warn-bg);
+  background: none;
   color: var(--warn);
-  border: 1px solid rgba(156, 0, 6, 0.25);
-  border-radius: 6px;
-  padding: 6px 10px;
+  border: none;
+  border-left: 3px solid var(--warn);
+  border-radius: 0;
+  padding: 2px 0 2px 10px;
   font-size: 12.5px;
   margin-bottom: 6px;
 }
@@ -347,6 +356,15 @@
 .expenditure-total,
 .federal-total {
   margin-top: 18px;
+}
+
+.expenditure-total {
+  background: var(--expense);
+}
+
+.result-section.expenditure-section {
+  border-color: var(--expense-breakdown-border);
+  background: var(--expense-breakdown-bg);
 }
 
 .result-section summary {

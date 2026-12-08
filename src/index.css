@@ -8,16 +8,20 @@
   --accent-2: #33507e;
   --accent-bg: rgba(31, 56, 100, 0.08);
   --warn: #9c0006;
-  --warn-bg: rgba(156, 0, 6, 0.08);
   --carveout: #993c1d;
   --overlay: #0f6e56;
   --step: #d85a30;
-  --revenue-bg: rgba(15, 110, 86, 0.06);
-  --revenue-border: rgba(15, 110, 86, 0.25);
-  --breakdown-bg: rgba(15, 110, 86, 0.16);
-  --breakdown-border: rgba(15, 110, 86, 0.4);
+  --revenue-bg: var(--panel-bg);
+  --revenue-border: var(--border);
+  --breakdown-bg: var(--panel-bg);
+  --breakdown-border: var(--border);
   --viz-accent: #7c3aed;
   --viz-bg: rgba(124, 58, 237, 0.08);
+  --expense: #9c3b2e;
+  --expense-bg: rgba(156, 59, 46, 0.05);
+  --expense-border: rgba(156, 59, 46, 0.25);
+  --expense-breakdown-bg: rgba(156, 59, 46, 0.12);
+  --expense-breakdown-border: rgba(156, 59, 46, 0.35);
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
