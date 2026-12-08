@@ -66,7 +66,6 @@ function grossTotal(segments) {
 const GROUPS = [
   {
     title: 'Special Education',
-    tag: 'carve-out — subtracts from regular-program ADA',
     vars: [
       { code: 'SP_HOME', dataKey: 'SP_HOME', weightKey: 'w_SP_HOME' },
       { code: 'SP_HOSP', dataKey: 'SP_HOSP', weightKey: 'w_SP_HOSP' },
@@ -84,7 +83,6 @@ const GROUPS = [
   },
   {
     title: 'CTE (Career & Technical Education)',
-    tag: 'carve-out — subtracts from regular-program ADA',
     vars: [
       { code: 'CT1', dataKey: 'CT1', weightKey: 'w_CT1' },
       { code: 'CT2', dataKey: 'CT2', weightKey: 'w_CT2' },
@@ -95,7 +93,6 @@ const GROUPS = [
   },
   {
     title: 'Dyslexia',
-    tag: 'overlay — enrollment-based',
     vars: [
       { code: 'DYS37', dataKey: 'DYS37', weightKey: 'w_DYS37' },
       { code: 'DYS43', dataKey: 'DYS43', weightKey: 'w_DYS43' },
@@ -103,7 +100,6 @@ const GROUPS = [
   },
   {
     title: 'Compensatory Education',
-    tag: 'overlay — enrollment-based',
     vars: [
       { code: 'COMP1', dataKey: 'COMP1', weightKey: 'w_SCE1' },
       { code: 'COMP2', dataKey: 'COMP2', weightKey: 'w_SCE2' },
@@ -116,7 +112,6 @@ const GROUPS = [
   },
   {
     title: 'Bilingual / English as a Second Language',
-    tag: 'overlay — ADA-based',
     vars: [
       { code: 'BIL1', dataKey: 'BIL1', weightKey: 'w_BIL1' },
       { code: 'BIL2', dataKey: 'BIL2', weightKey: 'w_BIL2' },
@@ -125,7 +120,6 @@ const GROUPS = [
   },
   {
     title: 'Public Education Grant & Early Education',
-    tag: 'overlay — ADA-based',
     vars: [
       { code: 'PEG_ADA', dataKey: 'PEG_ADA', weightKey: 'w_PEG' },
       { code: 'K3_TARGET', dataKey: 'K3_TARGET', weightKey: 'w_EARLY' },
@@ -133,14 +127,12 @@ const GROUPS = [
   },
   {
     title: 'Gifted & Talented',
-    tag: 'overlay — ADA-based, capped',
     vars: [
       { code: 'GT_N', dataKey: 'GT_N', weightKey: 'w_GT' },
     ],
   },
   {
     title: 'College, Career, or Military Readiness (CCMR) Outcomes',
-    tag: 'per-graduate bonus',
     vars: [
       { code: 'CCMR_ED', dataKey: 'CCMR_ED', weightKey: 'rate_CCMR_ED' },
       { code: 'CCMR_NON', dataKey: 'CCMR_NON', weightKey: 'rate_CCMR_NON' },
@@ -149,7 +141,6 @@ const GROUPS = [
   },
   {
     title: 'Rural Pathway Excellence Partnership (R-PEP)',
-    tag: 'small/rural CTE partnership, ADA-based',
     vars: [
       { code: 'RP_ED', dataKey: 'RP_ED', weightKey: 'w_RP_ED' },
       { code: 'RP_NON', dataKey: 'RP_NON', weightKey: 'w_RP_NON' },
@@ -157,7 +148,6 @@ const GROUPS = [
   },
   {
     title: 'Teacher Incentive Allotment (TIA)',
-    tag: 'per-teacher designation bonus',
     vars: [
       { code: 'TIA_M_N', dataKey: 'TIA_M_N', weightKey: 'TIA_M_RATE', weightLabel: 'Master rate ($/teacher, this district)', weightIsDistrictField: true },
       { code: 'TIA_E_N', dataKey: 'TIA_E_N', weightKey: 'TIA_E_RATE', weightLabel: 'Exemplary rate ($/teacher, this district)', weightIsDistrictField: true },
@@ -167,7 +157,6 @@ const GROUPS = [
   },
   {
     title: 'School Safety',
-    tag: 'per-campus step cost',
     vars: [
       { code: 'SAFE_ADA', dataKey: 'SAFE_ADA', weightKey: 'rate_SAFETY_ADA' },
       { code: 'CAMPUSES', dataKey: 'CAMPUSES', weightKey: 'rate_SAFETY_CAMPUS' },
@@ -175,7 +164,6 @@ const GROUPS = [
   },
   {
     title: 'Dropout Recovery, Residential Placement & Facilities',
-    tag: '',
     vars: [
       { code: 'DROP_ADA', dataKey: 'DROP_ADA', weightKey: 'rate_DROP' },
       { code: 'RES_ADA', dataKey: 'RES_ADA', weightKey: 'rate_RES' },
@@ -187,7 +175,6 @@ const GROUPS = [
   },
   {
     title: 'Transportation & Fast Growth',
-    tag: '',
     vars: [
       { code: 'TRAN_REG', dataKey: 'TRAN_REG', dollar: true },
       { code: 'TRAN_PRIV', dataKey: 'TRAN_PRIV', dollar: true },
@@ -199,12 +186,10 @@ const GROUPS = [
   },
   {
     title: 'Available School Fund (ASF)',
-    tag: '',
     vars: [{ code: 'ASF_ADA', dataKey: 'ASF_ADA', weightKey: 'ASF_RATE' }],
   },
   {
     title: 'Property Value & Tax Rate',
-    tag: 'Tier Two inputs',
     vars: [
       { code: 'V', dataKey: 'V', dollar: true, maxMult: 3 },
       { code: 't', dataKey: 't', rate: true, max: 1.2 },
@@ -218,7 +203,6 @@ const GROUPS = [
   },
   {
     title: 'Other State Aid Programs',
-    tag: 'district-specific',
     vars: [
       { code: 'CH313', dataKey: 'CH313', dollar: true },
       { code: 'TIF_AID', dataKey: 'TIF_AID', dollar: true },
@@ -344,7 +328,7 @@ function renderGroups() {
   GROUPS.forEach((grp) => {
     const gDiv = document.createElement('div');
     gDiv.className = 'group';
-    gDiv.innerHTML = `<div class="group-head"><h2>${grp.title}</h2>${grp.tag ? `<span class="tag">${grp.tag}</span>` : ''}<span class="chevron">&#9656;</span></div><div class="group-body"></div>`;
+    gDiv.innerHTML = `<div class="group-head"><h2>${grp.title}</h2><span class="chevron">&#9656;</span></div><div class="group-body"></div>`;
     gDiv.querySelector('.group-head').onclick = () => gDiv.classList.toggle('open');
     const body = gDiv.querySelector('.group-body');
     grp.vars.forEach((v) => body.appendChild(renderVarCard(v)));

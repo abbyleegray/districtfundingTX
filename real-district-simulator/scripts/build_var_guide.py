@@ -9,6 +9,7 @@ import openpyxl
 
 SRC = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'source-data', 'GUIDEforVARs.xlsx')
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'var-guide.json')
+OVERRIDES = os.path.join(os.path.dirname(__file__), 'desc_overrides.json')
 
 wb = openpyxl.load_workbook(SRC, data_only=True, read_only=True)
 ws = wb['SOF variable guide']
@@ -30,6 +31,11 @@ for row in rows[1:]:
         'funds_use': rec['funds_use'],
     }
 
+with open(OVERRIDES) as f:
+    overrides = json.load(f)
+for code, desc in overrides.items():
+    out[code]['desc'] = desc
+
 with open(OUT, 'w') as f:
     json.dump(out, f, indent=0)
-print('wrote', len(out), 'variables to', OUT)
+print('wrote', len(out), 'variables to', OUT, f'({len(overrides)} plain-language overrides applied)')
