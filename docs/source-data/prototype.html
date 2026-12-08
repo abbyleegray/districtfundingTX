@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Texas M&amp;O Funding Simulator</title>
+<meta name="claude:search" content="An interactive Texas public school funding simulator. Pick a real school district from a dropdown (Eanes ISD, Rankin ISD, or Houston ISD) and every formula variable — attendance, property value, special education counts, tax rate — populates with that district's real 2024-25 data. A stacked bar chart shows total funding broken down by program (Regular Program, Special Education, Dyslexia, Bilingual, Gifted & Talented, CCMR, School Safety). Drag sliders to change a population count or a funding-formula weight, and a second comparison bar appears showing the new total, with a side report of the dollar and percent change. Resembles a government budget ledger crossed with a live financial calculator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1A2B45;
+    --navy-light: #2C4266;
+    --brick: #8C2F39;
+    --brick-light: #B14753;
+    --parchment: #F7F4EC;
+    --parchment-dim: #EDE8DB;
+    --ink: #262420;
+    --slate: #5B6472;
+    --gold: #B8902E;
+    --gold-light: #E8C878;
+    --line: #D8D1BF;
+    --panel-bg: #FFFFFF;
+    --good: #3C6E4F;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --navy: #E8ECF4;
+      --navy-light: #AFC0DD;
+      --brick: #E08A91;
+      --brick-light: #F0B4B9;
+      --parchment: #15141A;
+      --parchment-dim: #1D1C24;
+      --ink: #EDEAE2;
+      --slate: #9BA3B4;
+      --gold: #E8C878;
+      --gold-light: #F3DCA0;
+      --line: #35333E;
+      --panel-bg: #1B1A21;
+      --good: #6FBF8A;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --navy: #E8ECF4; --navy-light: #AFC0DD; --brick: #E08A91; --brick-light: #F0B4B9;
+    --parchment: #15141A; --parchment-dim: #1D1C24; --ink: #EDEAE2; --slate: #9BA3B4;
+    --gold: #E8C878; --gold-light: #F3DCA0; --line: #35333E; --panel-bg: #1B1A21; --good: #6FBF8A;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--parchment);
+    color: var(--ink);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    min-height: 100vh;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+    z-index: 10; background: var(--navy);
+  }
+  header {
+    background: var(--navy);
+    color: var(--parchment);
+    padding: 18px 28px;
+    padding-top: calc(18px + env(safe-area-inset-top, 0px));
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+    border-bottom: 3px solid var(--brick);
+  }
+  header h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 21px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+  header .sub {
+    font-size: 12.5px;
+    color: var(--gold-light);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .layout {
+    display: flex;
+    height: calc(100vh - 64px - env(safe-area-inset-top, 0px));
+    min-height: 480px;
+  }
+  .panel-left {
+    width: 42%;
+    min-width: 320px;
+    overflow-y: auto;
+    padding: 18px 18px 60px;
+    border-right: 1px solid var(--line);
+  }
+  .panel-right {
+    width: 58%;
+    padding: 20px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-y: auto;
+  }
+  .district-select {
+    background: var(--panel-bg);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 12px 14px;
+  }
+  .district-select label {
+    font-size: 11.5px;
+    text-transform: none;
+    color: var(--slate);
+    display: block;
+    margin-bottom: 6px;
+  }
+  select {
+    width: 100%;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+    background: var(--parchment);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 8px 10px;
+  }
+  .group {
+    margin-bottom: 4px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--panel-bg);
+    overflow: hidden;
+  }
+  .group + .group { margin-top: 10px; }
+  .group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    cursor: pointer;
+    background: var(--parchment-dim);
+    user-select: none;
+  }
+  .group-head .gnum {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--brick);
+    margin-right: 8px;
+  }
+  .group-head h2 {
+    font-size: 14px;
+    margin: 0;
+    font-weight: 600;
+    color: var(--navy);
+    display: inline;
+  }
+  .group-head .chevron {
+    font-size: 12px;
+    color: var(--slate);
+    transition: transform 0.15s ease;
+  }
+  .group.open .chevron { transform: rotate(90deg); }
+  .group-body { display: none; padding: 4px 14px 10px; }
+  .group.open .group-body { display: block; }
+
+  .var-row {
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .var-row:first-child { border-top: none; }
+  .var-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .var-label {
+    font-size: 13.5px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  .var-code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--slate);
+  }
+  .info-btn {
+    width: 17px; height: 17px;
+    border-radius: 50%;
+    border: 1px solid var(--slate);
+    color: var(--slate);
+    background: transparent;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .info-btn:hover { border-color: var(--brick); color: var(--brick); }
+  .var-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .tag {
+    font-size: 9.5px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+    flex-shrink: 0;
+  }
+  .tag-input { background: #DCE8E0; color: var(--good); }
+  :root[data-theme="dark"] .tag-input, @media (prefers-color-scheme: dark) { }
+  .tag-weight { background: #F1E3C4; color: var(--gold); }
+  .tag-nested { background: var(--parchment-dim); color: var(--slate); }
+  .slider-wrap { margin-top: 7px; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--brick);
+    height: 4px;
+  }
+  .nested-note {
+    font-size: 11.5px;
+    color: var(--slate);
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  .chart-card, .report-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 18px 20px;
+  }
+  .chart-card h2, .report-card h2 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    margin: 0 0 4px;
+    color: var(--navy);
+  }
+  .chart-card .note, .report-card .note {
+    font-size: 12px;
+    color: var(--slate);
+    margin-bottom: 14px;
+  }
+  .headline {
+    display: flex;
+    gap: 22px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .headline .figure .amt {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .headline .figure .amt.changed { color: var(--brick); }
+  .headline .figure .lbl {
+    font-size: 11.5px;
+    color: var(--slate);
+  }
+  .headline .figure .delta {
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 2px;
+  }
+  .delta.up { color: var(--good); }
+  .delta.down { color: var(--brick); }
+  svg text { font-family: 'IBM Plex Sans', sans-serif; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--slate); }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  table.report {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.report th {
+    text-align: right;
+    font-size: 11px;
+    color: var(--slate);
+    font-weight: 500;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  table.report th:first-child, table.report td:first-child { text-align: left; }
+  table.report td { padding: 6px 8px; text-align: right; font-family: 'IBM Plex Mono', monospace; border-bottom: 1px solid var(--line); }
+  table.report tr.total td { font-weight: 700; border-top: 1px solid var(--ink); border-bottom: none; }
+  .pos { color: var(--good); }
+  .neg { color: var(--brick); }
+
+  .reset-btn {
+    font-size: 12px;
+    background: var(--navy);
+    color: var(--parchment);
+    border: none;
+    border-radius: 3px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+  .reset-btn:hover { background: var(--navy-light); }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .infobox {
+    background: var(--panel-bg);
+    border-radius: 6px;
+    max-width: 440px;
+    width: 100%;
+    padding: 20px 22px;
+    border-top: 4px solid var(--brick);
+  }
+  .infobox h3 { margin: 0 0 10px; font-family: 'Source Serif 4', serif; font-size: 17px; color: var(--navy); }
+  .infobox .desc { font-size: 13.5px; line-height: 1.5; margin-bottom: 12px; }
+  .infobox .eq-label { font-size: 11px; color: var(--slate); margin-bottom: 2px; }
+  .infobox .eq { font-family: 'IBM Plex Mono', monospace; font-size: 13px; background: var(--parchment-dim); padding: 8px 10px; border-radius: 3px; margin-bottom: 12px; }
+  .infobox .statute { font-size: 12px; color: var(--slate); }
+  .infobox .statute a { color: var(--brick); }
+  .infobox .closebtn { margin-top: 14px; float: right; }
+
+  ::-webkit-scrollbar { width: 9px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Texas M&amp;O Funding Simulator</h1>
+  <span class="sub">prototype — representative variable subset, SY 2024&ndash;25</span>
+</header>
+
+<div class="layout">
+  <div class="panel-left" id="leftPanel"></div>
+  <div class="panel-right">
+    <div class="district-select">
+      <label for="districtPicker">District</label>
+      <select id="districtPicker"></select>
+    </div>
+    <div class="chart-card">
+      <h2>Total funding by program</h2>
+      <div class="note">Tier One entitlement, stacked by funding element. A second bar appears once you change a variable.</div>
+      <div class="headline" id="headline"></div>
+      <div id="chartHost"></div>
+      <div class="legend" id="legendHost"></div>
+    </div>
+    <div class="report-card">
+      <h2>What changed</h2>
+      <div class="note">Nominal and percent difference from the district's real baseline.</div>
+      <table class="report" id="reportTable"></table>
+    </div>
+    <button class="reset-btn" id="resetBtn">Reset to district baseline</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="infobox" id="infoboxContent"></div>
+</div>
+
+<script>
+// ---------- Real district data, SY2024-25, from consolidated24_25data_1.xlsx ----------
+const DISTRICTS = {
+  eanes: {
+    name: "Eanes ISD", A: 7239.582, N: 7604, campuses: 10, V: 21354287042,
+    mcr: 0.6855, t_adopted: 0.7655,
+    sp_home: 0.615, sp_speech: 11.227, sp_resource: 297.518, sp_self: 50.3, sp_main: 174.976,
+    dys37: 365, bil1: 209.265, gt_n: 1093, ccmr_ed: 8, k_raw_ref: 159988230 / (21354287042 * 0.7655 / 100)
+  },
+  rankin: {
+    name: "Rankin ISD", A: 269.03, N: 301, campuses: 1, V: 13944387965,
+    mcr: 0.6192, t_adopted: 0.6992,
+    sp_home: 0, sp_speech: 0.488, sp_resource: 7.787, sp_self: 0.081, sp_main: 12.527,
+    dys37: 10, bil1: 22.929, gt_n: 1, ccmr_ed: 5, k_raw_ref: 1.0
+  },
+  houston: {
+    name: "Houston ISD", A: 156870.772, N: 176727, campuses: 270, V: 236922061694,
+    mcr: 0.6516, t_adopted: 0.7016,
+    sp_home: 5.586, sp_speech: 356.234, sp_resource: 1625.596, sp_self: 1973.77, sp_main: 8338.94,
+    dys37: 1497, bil1: 42324.069, gt_n: 28022, ccmr_ed: 885, k_raw_ref: 1.0
+  }
+};
+
+// ---------- Weight / rate constants (editable as Tier 2 "policy" controls) ----------
+const DEFAULT_WEIGHTS = {
+  BA_MAX: 6160,
+  w_home: 5, w_speech: 5, w_resource: 3, w_self: 3, w_main: 1.15,
+  w_dys: 0.10, w_bil: 0.10, w_gt: 0.07, rate_ccmr_ed: 5000,
+  rate_safety_ada: 10, rate_safety_campus: 15000,
+  golden_yield: 129.52, copper_yield: 49.28
+};
+
+// ---------- Variable metadata: group, label, code, tier, editable range, info content ----------
+const GROUPS = [
+  { id: "g1", num: "SOF 1\u20136", title: "Attendance & Enrollment" },
+  { id: "g2", num: "SOF 8\u201312", title: "Tax Base & Enrichment Rate" },
+  { id: "g3", num: "SOF 17, 22", title: "Basic Allotment & District Size" },
+  { id: "g4", num: "SOF 23", title: "Special Education" },
+  { id: "g5", num: "SOF 24", title: "Dyslexia" },
+  { id: "g6", num: "SOF 26", title: "Bilingual Education" },
+  { id: "g7", num: "SOF 30", title: "Gifted & Talented" },
+  { id: "g8", num: "SOF 31", title: "CCMR Outcomes Bonus" },
+  { id: "g9", num: "SOF 35", title: "School Safety" },
+  { id: "g10", num: "SOF 43\u201358", title: "Tier One, Tier Two & Recapture" },
+  { id: "g11", num: "T1\u2013T3", title: "Total Modeled Resources" }
+];
+
+const VARS = [
+  { g:"g1", code:"A", label:"Refined average daily attendance", tier:"input", min:0.5, max:2, key:"A",
+    desc:"Average funded attendance over the school year, after applicable attendance adjustments. It is not enrollment headcount and does not include program funding weights.",
+    eq:"User input or estimate \u2014 ADA", tec:"TEC \u00a748.005" },
+  { g:"g1", code:"N", label:"PEIMS enrollment", tier:"input", min:0.5, max:2, key:"N",
+    desc:"Number of enrolled students in the applicable fall snapshot.",
+    eq:"N = user-specified enrollment", tec:"TEC \u00a748.009" },
+  { g:"g1", code:"r", label:"Regular program ADA before sparsity", tier:"nested",
+    desc:"Attendance remaining for the regular instruction calculation after removing the funded special-education instructional time.",
+    eq:"r = A \u2212 SP_FTE", tec:"TEC \u00a748.051" },
+
+  { g:"g2", code:"V", label:"Current certified property value", tier:"input", min:0.5, max:2, key:"V",
+    desc:"The district's taxable property base used for school-funding calculations. It represents tax base, not tax revenue.",
+    eq:"Estimated input \u2014 dollars", tec:"TEC \u00a748.256" },
+  { g:"g2", code:"mcr", label:"Maximum compressed tax rate", tier:"weight", min:0.4, max:0.9, step:0.001, key:"mcr",
+    desc:"The district-specific Tier One tax rate after state tax compression. Standard scenario sets the Tier One rate (tr) equal to this.",
+    eq:"tr = mcr (standard scenario)", tec:"TEC \u00a748.2551" },
+  { g:"g2", code:"pennies", label:"Enrichment pennies adopted (golden, then copper)", tier:"weight", min:0, max:17, step:1, key:"pennies",
+    desc:"Additional operating-tax pennies above Tier One. The first 8 are golden pennies (higher state guarantee); any beyond 8 are copper pennies (lower guarantee, can trigger recapture). The engine fills golden before copper automatically.",
+    eq:"g_rate = MIN(pennies,8)/100; c_rate = MAX(pennies-8,0)/100", tec:"TEC \u00a748.202" },
+
+  { g:"g3", code:"BA_MAX", label:"Basic Allotment (statewide maximum)", tier:"weight", min:4000, max:9000, step:10, key:"BA_MAX",
+    desc:"The base dollar amount used to turn eligible student quantities into funding, before any district-specific adjustment. This is the single number the Legislature sets every biennium.",
+    eq:"b = BA_MAX \u00d7 tr / mcr", tec:"TEC \u00a748.051" },
+  { g:"g3", code:"b", label:"District basic allotment", tier:"nested",
+    desc:"The Basic Allotment after adjusting for this district's own tax compression.", eq:"b = BA_MAX \u00d7 tr / mcr", tec:"TEC \u00a748.051" },
+  { g:"g3", code:"SM", label:"Small & mid-sized district allotment", tier:"nested",
+    desc:"Extra funding recognizing that smaller districts spread fixed operating costs across fewer students.",
+    eq:"ROUND(s \u00d7 r_pay, 0), where s is the larger of the small- and mid-size additions", tec:"TEC \u00a748.101" },
+
+  { g:"g4", code:"SP_HOME", label:"Homebound instructional FTE", tier:"input", min:0, max:3, key:"sp_home",
+    desc:"Eligible instructional time expressed as full-time equivalents, not a count of distinct students.",
+    eq:"Funding multiplier applied: weight \u00d7 b_adj \u00d7 SP_HOME", tec:"TEC \u00a748.102" },
+  { g:"g4", code:"SP_SPEECH", label:"Speech therapy FTE", tier:"input", min:0, max:3, key:"sp_speech",
+    desc:"Eligible instructional time expressed as full-time equivalents.", eq:"weight \u00d7 b_adj \u00d7 SP_SPEECH", tec:"TEC \u00a748.102" },
+  { g:"g4", code:"SP_RESOURCE", label:"Resource room FTE", tier:"input", min:0, max:3, key:"sp_resource",
+    desc:"Eligible instructional time expressed as full-time equivalents.", eq:"weight \u00d7 b_adj \u00d7 SP_RESOURCE", tec:"TEC \u00a748.102" },
+  { g:"g4", code:"SP_SELF", label:"Self-contained instruction FTE", tier:"input", min:0, max:3, key:"sp_self",
+    desc:"Eligible instructional time expressed as full-time equivalents.", eq:"weight \u00d7 b_adj \u00d7 SP_SELF", tec:"TEC \u00a748.102" },
+  { g:"g4", code:"SP_MAIN", label:"Mainstream special education ADA", tier:"input", min:0, max:3, key:"sp_main",
+    desc:"Eligible attendance (not FTE) in mainstream instruction \u2014 this category is measured by actual attendance, unlike the arrangements above.",
+    eq:"weight \u00d7 b_adj \u00d7 SP_MAIN", tec:"TEC \u00a748.102" },
+  { g:"g4", code:"w_home / w_speech / w_resource / w_self / w_main", label:"Special education funding weights", tier:"weight", min:0.5, max:2, step:0.05, key:"weights",
+    desc:"The cost-intensity multiplier the Legislature assigns to each arrangement (currently 5 / 5 / 3 / 3 / 1.15). Adjust to see 'what if the Legislature changed this weight.'",
+    eq:"SP_GROSS = b_adj \u00d7 \u03a3(weight \u00d7 FTE or ADA) + \u2026", tec:"TEC \u00a748.102" },
+  { g:"g4", code:"SPED", label:"Special education adjusted allotment (subset)", tier:"nested",
+    desc:"Combined special-education funding across the arrangements modeled here. The real formula also includes Hospital Class, Off-Campus, Vocational Adjustment, State Schools, Residential, Non-Public Contracts, and Extended Year \u2014 omitted from this prototype for brevity.",
+    eq:"SP_GROSS \u2212 ECI set-aside", tec:"TEC \u00a748.102" },
+
+  { g:"g5", code:"DYS37", label:"Dyslexia count, outside special education (PIC 37)", tier:"input", min:0, max:3, key:"dys37",
+    desc:"Eligible students funded in the non-special-education dyslexia category. This row is a student count, not dollars.",
+    eq:"0.10 \u00d7 b \u00d7 DYS37 (plus an equivalent PIC 43 term inside special education, not shown here)", tec:"TEC \u00a748.103" },
+  { g:"g5", code:"w_dys", label:"Dyslexia funding weight", tier:"weight", min:0.05, max:0.3, step:0.01, key:"w_dys",
+    desc:"The multiplier applied to each dyslexia-eligible student, currently 0.10.", eq:"DYS = ROUND(w_dys \u00d7 b \u00d7 DYS37, 0)", tec:"TEC \u00a748.103" },
+
+  { g:"g6", code:"BIL1", label:"Base bilingual/ESL ADA", tier:"input", min:0, max:3, key:"bil1",
+    desc:"Funded emergent-bilingual ADA in the base category, after the pre-K attendance adjustment.",
+    eq:"0.10 \u00d7 b \u00d7 BIL1 (the real formula adds Dual-Language categories at 0.15 and 0.05, omitted here)", tec:"TEC \u00a748.105" },
+  { g:"g6", code:"w_bil", label:"Bilingual funding weight", tier:"weight", min:0.05, max:0.3, step:0.01, key:"w_bil",
+    desc:"The multiplier applied to base bilingual ADA, currently 0.10.", eq:"BIL = ROUND(w_bil \u00d7 b \u00d7 BIL1, 0)", tec:"TEC \u00a748.105" },
+
+  { g:"g7", code:"GT_N", label:"Identified gifted & talented enrollment", tier:"input", min:0, max:3, key:"gt_n",
+    desc:"Eligible identified students before the funding cap.", eq:"ROUND(w_gt \u00d7 b \u00d7 MIN(GT_N, 0.05\u00d7A), 0)", tec:"TEC \u00a748.109" },
+  { g:"g7", code:"w_gt", label:"G/T funding weight", tier:"weight", min:0.02, max:0.15, step:0.005, key:"w_gt",
+    desc:"The multiplier applied to identified G/T students (capped at 5% of ADA), currently 0.07.",
+    eq:"GT_CAP = ROUND(w_gt \u00d7 b \u00d7 MIN(GT_N,0.05\u00d7A), 0)", tec:"TEC \u00a748.109" },
+
+  { g:"g8", code:"CCMR_ED", label:"Funded economically disadvantaged CCMR graduates", tier:"input", min:0, max:3, key:"ccmr_ed",
+    desc:"Qualifying funded graduate count above the statutory cohort threshold. This prototype omits the non-disadvantaged and special-education graduate categories.",
+    eq:"rate_ccmr_ed \u00d7 CCMR_ED", tec:"TEC \u00a748.110" },
+  { g:"g8", code:"rate_ccmr_ed", label:"CCMR bonus rate, economically disadvantaged", tier:"weight", min:1000, max:10000, step:250, key:"rate_ccmr_ed",
+    desc:"Dollar bonus per qualifying graduate, currently $5,000.", eq:"CCMR = rate_ccmr_ed \u00d7 CCMR_ED", tec:"TEC \u00a748.110" },
+
+  { g:"g9", code:"CAMPUSES", label:"Eligible school-safety campus count", tier:"input", min:1, max:300, step:1, key:"campuses",
+    desc:"Number of campuses eligible for the safety award. This is a direct user input in the real SOF model, not derived from attendance.",
+    eq:"ROUND(rate_safety_ada \u00d7 A, 0) + rate_safety_campus \u00d7 CAMPUSES", tec:"TEC \u00a748.115 (now \u00a748.160)" },
+  { g:"g9", code:"rate_safety_campus", label:"School safety rate, per campus", tier:"weight", min:5000, max:40000, step:500, key:"rate_safety_campus",
+    desc:"Flat dollar amount per eligible campus, currently $15,000.", eq:"part of SAFETY = \u2026 + rate_safety_campus \u00d7 CAMPUSES", tec:"TEC \u00a748.115" },
+
+  { g:"g10", code:"T1", label:"Total cost of Tier One (modeled subset)", tier:"nested",
+    desc:"Sum of the program allotments modeled in this prototype. The real Tier One total also includes Transportation, NIFA, Dropout Recovery, Tuition, and Assessment/Certification reimbursements, omitted here.",
+    eq:"REG + SM + SPED + DYS + BIL + GT + CCMR + SAFETY", tec:"TEC \u00a748.266" },
+  { g:"g10", code:"F", label:"Local fund assignment", tier:"nested",
+    desc:"The local tax contribution assigned by the Tier One formula.", eq:"ROUND(V \u00d7 tr / 100, 0)", tec:"TEC \u00a748.256" },
+  { g:"g10", code:"S1", label:"State share of Tier One", tier:"nested",
+    desc:"State funding needed after the local share and Available School Fund distribution are applied.",
+    eq:"MAX(T1 \u2212 F \u2212 ASF, 0)", tec:"TEC \u00a748.266" },
+  { g:"g10", code:"S2", label:"Tier Two state aid (golden + copper)", tier:"nested",
+    desc:"State support for enrichment tax effort beyond Tier One, using separate guarantees for golden and copper pennies.",
+    eq:"Sg + Sc, each MAX(guaranteed entitlement \u2212 local share, 0)", tec:"TEC \u00a748.202" },
+  { g:"g10", code:"R", label:"Recapture (local revenue in excess of entitlement)", tier:"nested",
+    desc:"Operating revenue the district must remit to the state after applicable adjustments. Golden-penny excess is retained by the district; only copper-penny excess (and a Tier One excess test) generates recapture.",
+    eq:"MAX(R1 + R2 \u2212 CAD_credit, 0)", tec:"TEC \u00a748.257" },
+
+  { g:"g11", code:"REV_MO", label:"Total modeled M&O resources", tier:"nested",
+    desc:"The combined state-plus-local operating-resource estimate after recapture. Not a fiscal-year cash-receipts figure.",
+    eq:"L + State Tier One + State Tier Two + ASF \u2212 Recapture", tec:"Model definition" },
+];
+
+const CATEGORY_COLORS = {
+  "Regular + Size": "#1A2B45", "Special Ed": "#8C2F39", "Dyslexia": "#B8902E",
+  "Bilingual": "#5B7B9A", "G/T": "#6E8F6B", "CCMR": "#9A6B9A", "School Safety": "#B06A3E"
+};
+
+let state = {};      // current slider values
+let baseline = {};   // district real values, snapshot on load
+let currentDistrict = "eanes";
+
+function loadDistrict(key) {
+  currentDistrict = key;
+  const d = DISTRICTS[key];
+  state = {
+    A: d.A, N: d.N, V: d.V, mcr: d.mcr, pennies: Math.round((d.t_adopted - d.mcr) * 100),
+    sp_home: d.sp_home, sp_speech: d.sp_speech, sp_resource: d.sp_resource, sp_self: d.sp_self, sp_main: d.sp_main,
+    dys37: d.dys37, bil1: d.bil1, gt_n: d.gt_n, ccmr_ed: d.ccmr_ed, campuses: d.campuses,
+    ...JSON.parse(JSON.stringify(DEFAULT_WEIGHTS)),
+    k_raw: d.k_raw_ref
+  };
+  baseline = JSON.parse(JSON.stringify(state));
+  renderLeftPanel();
+  renderAll();
+}
+
+function calc(vals) {
+  const A = vals.A, N = vals.N, V = vals.V, mcr = vals.mcr;
+  const tr = mcr;
+  const g_rate = Math.min(vals.pennies, 8) / 100;
+  const c_rate = Math.max(vals.pennies - 8, 0) / 100;
+  const t = tr + g_rate + c_rate;
+
+  const b = vals.BA_MAX * tr / mcr;
+  const SP_FTE = vals.sp_home + vals.sp_speech + vals.sp_resource + vals.sp_self; // SP_MAIN excluded (ADA-based, not subtracted)
+  const r = Math.max(A - SP_FTE, 0);
+  const r_pay = r; // sparsity floor omitted in prototype
+  const s_small = b * Math.max(1600 - r_pay, 0) * 0.0004;
+  const s_mid = N > 0 ? b * Math.max(5000 - r_pay, 0) * 0.000025 : 0;
+  const s = Math.max(s_small, s_mid);
+  const b_adj = b + s;
+
+  const REG = Math.round(b * r_pay);
+  const SM = Math.round(s * r_pay);
+
+  const SP_GROSS = Math.round(b_adj * (vals.w_home*vals.sp_home + vals.w_speech*vals.sp_speech + vals.w_resource*vals.sp_resource + vals.w_self*vals.sp_self))
+                  + Math.round(vals.w_main * b_adj * vals.sp_main);
+  const SPED = SP_GROSS; // ECI set-aside omitted
+
+  const DYS = Math.round(vals.w_dys * b * vals.dys37);
+  const BIL = Math.round(vals.w_bil * b * vals.bil1);
+
+  const GT_CAP = Math.round(vals.w_gt * b * Math.min(vals.gt_n, 0.05 * A));
+  const GT = GT_CAP; // statewide proration + set-aside omitted
+
+  const CCMR = vals.rate_ccmr_ed * vals.ccmr_ed;
+
+  const SAFETY = Math.round(vals.rate_safety_ada * A) + vals.rate_safety_campus * vals.campuses;
+
+  const T1 = REG + SM + SPED + DYS + BIL + GT + CCMR + SAFETY;
+
+  // Local collections (simplified: K_RAW calibration ratio from district baseline, held constant)
+  const L_raw = V * t / 100 * vals.k_raw;
+  const L = L_raw; // lease/TIF/refund adjustments omitted
+  const C1 = L * tr / t;
+  const Cg = L * g_rate / t;
+  const Cc = Math.max(L - C1 - Cg, 0);
+
+  const F = Math.round(V * tr / 100);
+  const ASF = Math.round(A * 619.868); // using current ADA as a stand-in for prior-year ASF ADA
+  const S1 = Math.max(T1 - F - ASF, 0);
+
+  const ECI = 0, GT_SET = 0;
+  const B = T1; // Subchapter D (transport/NIFA/etc.) omitted, so B == T1 in this prototype
+  const W = b > 0 ? (B + ECI + GT_SET) / b : 0;
+
+  const dtr_g = V > 0 ? 100 * Cg / V : 0;
+  const dtr_c = V > 0 ? 100 * Cc / V : 0;
+  const Eg = W * vals.golden_yield * dtr_g * 100;
+  const Ec = W * vals.copper_yield * dtr_c * 100;
+  const Lg = V * dtr_g / 100;
+  const Lc = V * dtr_c / 100;
+  const Sg = Math.max(Eg - Lg, 0);
+  const Sc = Math.max(Ec - Lc, 0);
+  const S2 = Sg + Sc;
+
+  const R1 = Math.max(Math.min(F, C1) - (T1 - ASF), 0);
+  const R2 = Math.max(Lc - Ec, 0);
+  const R = Math.max(R1 + R2, 0); // CAD credit omitted (set to 0) in this prototype
+
+  const STATE_MO = S1 + S2 + ASF;
+  const REV_MO = L + STATE_MO - R;
+
+  return {
+    r, b, b_adj, REG, SM, SPED, DYS, BIL, GT, CCMR, SAFETY, T1, F, ASF, S1, W, S2, R, REV_MO, t, tr, g_rate, c_rate, L,
+    categories: {
+      "Regular + Size": REG + SM, "Special Ed": SPED, "Dyslexia": DYS,
+      "Bilingual": BIL, "G/T": GT, "CCMR": CCMR, "School Safety": SAFETY
+    }
+  };
+}
+
+function fmtMoney(v) {
+  return "$" + Math.round(v).toLocaleString("en-US");
+}
+function fmtNum(v, dec) {
+  return Number(v).toLocaleString("en-US", {maximumFractionDigits: dec===undefined?2:dec});
+}
+function isChanged() {
+  return JSON.stringify(state) !== JSON.stringify(baseline);
+}
+
+function renderLeftPanel() {
+  const left = document.getElementById("leftPanel");
+  left.innerHTML = "";
+  GROUPS.forEach((grp, gi) => {
+    const groupVars = VARS.filter(v => v.g === grp.id);
+    if (!groupVars.length) return;
+    const gDiv = document.createElement("div");
+    gDiv.className = "group" + (gi === 0 ? " open" : "");
+    gDiv.innerHTML = `<div class="group-head"><div><span class="gnum">${grp.num}</span><h2>${grp.title}</h2></div><span class="chevron">&#9656;</span></div><div class="group-body"></div>`;
+    gDiv.querySelector(".group-head").onclick = () => gDiv.classList.toggle("open");
+    const body = gDiv.querySelector(".group-body");
+    groupVars.forEach(v => body.appendChild(renderVarRow(v)));
+    left.appendChild(gDiv);
+  });
+}
+
+function renderVarRow(v) {
+  const row = document.createElement("div");
+  row.className = "var-row";
+  const tagClass = v.tier === "input" ? "tag-input" : v.tier === "weight" ? "tag-weight" : "tag-nested";
+  const tagText = v.tier === "input" ? "INPUT" : v.tier === "weight" ? "WEIGHT" : "NESTED";
+  let valueHtml = "";
+  if (v.tier === "nested") {
+    valueHtml = `<span class="var-value" id="val_${v.code.replace(/[^a-zA-Z0-9]/g,'')}"></span>`;
+  }
+  row.innerHTML = `
+    <div class="var-row-top">
+      <div class="var-label"><button class="info-btn" data-code="${v.code}">i</button>${v.label} <span class="var-code">${v.code}</span></div>
+      <span class="tag ${tagClass}">${tagText}</span>
+    </div>
+    ${v.tier !== "nested" ? "" : `<div style="margin-top:4px">${valueHtml}</div>`}
+    ${v.tier !== "nested" ? `<div class="slider-wrap"></div>` : `<div class="nested-note">Calculated automatically \u2014 not directly editable.</div>`}
+  `;
+  row.querySelector(".info-btn").onclick = () => showInfo(v);
+  if (v.tier !== "nested") {
+    const wrap = row.querySelector(".slider-wrap");
+    if (v.key === "weights") {
+      ["w_home","w_speech","w_resource","w_self","w_main"].forEach(k => {
+        const s = document.createElement("div");
+        s.style.marginBottom = "6px";
+        s.innerHTML = `<span style="font-size:11px;color:var(--slate)">${k}</span>
+          <input type="range" min="${v.min}" max="${v.max}" step="${v.step}" value="${state[k]}">
+          <span class="var-value" style="font-size:11.5px">${fmtNum(state[k],2)}</span>`;
+        const input = s.querySelector("input");
+        const label = s.querySelector(".var-value");
+        input.oninput = () => { state[k] = parseFloat(input.value); label.textContent = fmtNum(state[k],2); renderAll(); };
+        wrap.appendChild(s);
+      });
+    } else {
+      const step = v.step || (v.max - v.min) / 100;
+      const input = document.createElement("input");
+      input.type = "range"; input.min = v.min; input.max = v.max; input.step = step;
+      input.value = state[v.key];
+      const valLabel = document.createElement("div");
+      valLabel.style.cssText = "font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--navy);margin-top:3px;";
+      valLabel.textContent = fmtNum(state[v.key], v.key==='A'||v.key==='V'||v.key.startsWith('sp_')||v.key==='dys37'||v.key==='bil1'||v.key==='gt_n'||v.key==='ccmr_ed' ? 2 : 0);
+      input.oninput = () => { state[v.key] = parseFloat(input.value); valLabel.textContent = fmtNum(state[v.key], 2); renderAll(); };
+      wrap.appendChild(input);
+      wrap.appendChild(valLabel);
+    }
+  }
+  return row;
+}
+
+function showInfo(v) {
+  const box = document.getElementById("infoboxContent");
+  box.innerHTML = `
+    <h3>${v.label} <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--slate)">(${v.code})</span></h3>
+    <div class="desc">${v.desc}</div>
+    <div class="eq-label">Equation</div>
+    <div class="eq">${v.eq}</div>
+    <div class="statute">${v.tec}</div>
+    <button class="reset-btn closebtn" id="closeInfo">Close</button>
+  `;
+  document.getElementById("closeInfo").onclick = () => document.getElementById("overlay").classList.remove("show");
+  document.getElementById("overlay").classList.add("show");
+}
+
+function renderAll() {
+  // update nested value displays in left panel
+  const results = calc(state);
+  VARS.filter(v => v.tier === "nested").forEach(v => {
+    const el = document.getElementById("val_" + v.code.replace(/[^a-zA-Z0-9]/g,''));
+    if (el && results[v.code] !== undefined) el.textContent = fmtMoney(results[v.code]);
+    else if (el && v.code === "r") el.textContent = fmtNum(results.r, 1) + " ADA";
+  });
+  renderChart();
+  renderReport();
+}
+
+function renderChart() {
+  const base = calc(baseline);
+  const cur = calc(state);
+  const changed = isChanged();
+  const cats = Object.keys(CATEGORY_COLORS);
+
+  const headline = document.getElementById("headline");
+  const deltaMO = cur.REV_MO - base.REV_MO;
+  headline.innerHTML = `
+    <div class="figure">
+      <div class="amt ${changed ? 'changed' : ''}">${fmtMoney(changed ? cur.REV_MO : base.REV_MO)}</div>
+      <div class="lbl">Total modeled M&amp;O resources (REV_MO)</div>
+      ${changed ? `<div class="delta ${deltaMO>=0?'up':'down'}">${deltaMO>=0?'+':''}${fmtMoney(deltaMO)} vs. baseline</div>` : ''}
+    </div>
+    <div class="figure">
+      <div class="amt">${fmtMoney(base.T1)}</div>
+      <div class="lbl">Baseline Tier One total (modeled subset)</div>
+    </div>
+  `;
+
+  const maxTotal = Math.max(base.T1, cur.T1) * 1.15;
+  const W = 480, H = 340, barW = 110, gap = 70, top = 20, bottom = 46;
+  const scale = (H - top - bottom) / maxTotal;
+  const x0 = 60;
+
+  function stackedBar(x, result, labelTop) {
+    let y = H - bottom;
+    let svg = "";
+    cats.forEach(cat => {
+      const val = result.categories[cat];
+      const h = val * scale;
+      y -= h;
+      svg += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${CATEGORY_COLORS[cat]}"></rect>`;
+    });
+    svg += `<text x="${x + barW/2}" y="${y - 10}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--navy)">${fmtMoney(result.T1)}</text>`;
+    svg += `<text x="${x + barW/2}" y="${H - bottom + 18}" text-anchor="middle" font-size="12" fill="var(--slate)">${labelTop}</text>`;
+    return svg;
+  }
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="320">`;
+  svg += stackedBar(x0, base, "Baseline");
+  if (changed) {
+    svg += stackedBar(x0 + barW + gap, cur, "With changes");
+  }
+  svg += `<line x1="${x0-10}" y1="${H-bottom}" x2="${W-20}" y2="${H-bottom}" stroke="var(--line)"></line>`;
+  svg += `</svg>`;
+  document.getElementById("chartHost").innerHTML = svg;
+
+  const legend = document.getElementById("legendHost");
+  legend.innerHTML = cats.map(c => `<div class="legend-item"><span class="swatch" style="background:${CATEGORY_COLORS[c]}"></span>${c}</div>`).join("");
+}
+
+function renderReport() {
+  const base = calc(baseline);
+  const cur = calc(state);
+  const changed = isChanged();
+  const cats = Object.keys(CATEGORY_COLORS);
+  const tbl = document.getElementById("reportTable");
+
+  if (!changed) {
+    tbl.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--slate);font-style:italic;border:none;padding:14px;">No changes yet \u2014 adjust a slider to see a comparison.</td></tr>`;
+    return;
+  }
+
+  let rows = `<tr><th>Funding element</th><th>Baseline</th><th>With changes</th><th>Change</th></tr>`;
+  cats.forEach(cat => {
+    const b = base.categories[cat], c = cur.categories[cat];
+    const diff = c - b;
+    const pct = b !== 0 ? (diff / b * 100) : (c !== 0 ? 100 : 0);
+    rows += `<tr><td>${cat}</td><td>${fmtMoney(b)}</td><td>${fmtMoney(c)}</td>
+      <td class="${diff>=0?'pos':'neg'}">${diff>=0?'+':''}${fmtMoney(diff)} (${diff>=0?'+':''}${fmtNum(pct,1)}%)</td></tr>`;
+  });
+  const diffTotal = cur.T1 - base.T1;
+  const pctTotal = base.T1 !== 0 ? (diffTotal / base.T1 * 100) : 0;
+  rows += `<tr class="total"><td>Tier One total</td><td>${fmtMoney(base.T1)}</td><td>${fmtMoney(cur.T1)}</td>
+    <td class="${diffTotal>=0?'pos':'neg'}">${diffTotal>=0?'+':''}${fmtMoney(diffTotal)} (${diffTotal>=0?'+':''}${fmtNum(pctTotal,1)}%)</td></tr>`;
+
+  const diffMO = cur.REV_MO - base.REV_MO;
+  const pctMO = base.REV_MO !== 0 ? (diffMO / base.REV_MO * 100) : 0;
+  rows += `<tr class="total"><td>Total modeled M&amp;O resources</td><td>${fmtMoney(base.REV_MO)}</td><td>${fmtMoney(cur.REV_MO)}</td>
+    <td class="${diffMO>=0?'pos':'neg'}">${diffMO>=0?'+':''}${fmtMoney(diffMO)} (${diffMO>=0?'+':''}${fmtNum(pctMO,1)}%)</td></tr>`;
+
+  tbl.innerHTML = rows;
+}
+
+// ---------- Init ----------
+const picker = document.getElementById("districtPicker");
+Object.keys(DISTRICTS).forEach(k => {
+  const opt = document.createElement("option");
+  opt.value = k; opt.textContent = DISTRICTS[k].name;
+  picker.appendChild(opt);
+});
+picker.onchange = () => loadDistrict(picker.value);
+document.getElementById("resetBtn").onclick = () => { state = JSON.parse(JSON.stringify(baseline)); renderLeftPanel(); renderAll(); };
+document.getElementById("overlay").onclick = (e) => { if (e.target.id === "overlay") e.currentTarget.classList.remove("show"); };
+
+loadDistrict("eanes");
+</script>
+</body>
+</html>

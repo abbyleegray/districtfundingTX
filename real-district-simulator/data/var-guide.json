@@ -1,0 +1,1426 @@
+{
+"A": {
+"sof": "1",
+"name": "Refined average daily attendance (ADA)",
+"desc": "Average funded attendance over the school year, after applicable attendance adjustments. It is not enrollment headcount and does not include program funding weights.",
+"calc": "Use user-supplied A; otherwise N * (est: ADA_TO_ENROLL_RATIO).",
+"statute": "TEC \u00a748.005 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.005",
+"funds_use": "Shared input to attendance-based funding, including regular instruction. Some programs use separate ADA measures."
+},
+"r": {
+"sof": "2",
+"name": "Regular program ADA before sparsity",
+"desc": "Attendance remaining for the regular instruction calculation after removing the funded special-education and CTE instructional time.",
+"calc": "A - SP_FTE - CT_FTE",
+"statute": "TEC \u00a748.051 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.051",
+"funds_use": "Input to regular-program and district-size calculations."
+},
+"r_pay": {
+"sof": "2a",
+"name": "Regular program ADA used for payment",
+"desc": "Very small eligible districts may receive funding based on a minimum attendance level to support a basic school program.",
+"calc": "MAX(r, SPARSE_FLOOR)",
+"statute": "TEC \u00a748.052 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.052",
+"funds_use": "Input to lines 21 and 22. This adjustment does not create extra enrolled children."
+},
+"SPARSE_FLOOR": {
+"sof": "2b",
+"name": "Sparsity minimum attendance",
+"desc": "The minimum funded regular ADA for a qualifying small district. Eligibility depends on grades served, prior/current attendance and distance, not simply rural status.",
+"calc": "0 unless eligible. K\u201312: 130 if MAX(A,A_PREV)>=90 OR DIST30=1. K\u20138: 75 if MAX(A,A_PREV)>=50 OR DIST30=1. K\u20136: 60 if MAX(A,A_PREV)>=40 OR DIST30=1. K\u20134 with BORDER_K4=1: 130 if MAX(A,A_PREV)>=75 OR DIST30=1. Apply the matching grade-span rule.",
+"statute": "TEC \u00a748.052 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.052",
+"funds_use": "Calculation input only. Do not add this row to revenue."
+},
+"SP_FTE": {
+"sof": "3",
+"name": "Special education FTEs removed from regular ADA",
+"desc": "Funded instructional time for nine special-education arrangements. Mainstream ADA, nonpublic-contract FTE and extended-year FTE are not included in this subtraction.",
+"calc": "SP_HOME + SP_HOSP + SP_SPEECH + SP_RESOURCE + SP_SELF + SP_OFF + SP_VAC + SP_STATE + SP_RES",
+"statute": "TEC \u00a748.051 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.051",
+"funds_use": "Attendance split only. The dollar awards are in line 23."
+},
+"CT_FTE": {
+"sof": "4",
+"name": "Career and technical education FTEs",
+"desc": "Funded instructional time in the three CTE course categories.",
+"calc": "CT1 + CT2 + CT3",
+"statute": "TEC \u00a748.106 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.106",
+"funds_use": "Attendance split only. Dollar funding is in line 27."
+},
+"W": {
+"sof": "5",
+"name": "Weighted average daily attendance (WADA)",
+"desc": "A funding-equivalent student measure. It converts eligible Tier One funding into basic-allotment units for enrichment funding; it is not a student headcount.",
+"calc": "(T1 - TRAN - NIFA - DROP_RES - TUITION - ASSESS - CERT + ECI + GT_SET) / b",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Used in Tier Two funding. Do not add WADA itself as dollars or use it to predict the allotments from which it is calculated."
+},
+"B": {
+"sof": "5a",
+"name": "Subchapter B and C subtotal before set-aside add-backs",
+"desc": "The part of Tier One used in WADA. The 2024\u201325 school-safety allotment belongs in this subtotal.",
+"calc": "REG + SM + SPED + DYS + SCE + BIL + CTE + PEG + EARLY + GT + CCMR + GROW + TIA + MENTOR + SAFETY + RPEP",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Intermediate subtotal only; T1 includes it."
+},
+"N": {
+"sof": "6",
+"name": "PEIMS enrollment",
+"desc": "Number of enrolled students in the applicable fall snapshot. Use district IDs when joining data so same-name districts are not mixed.",
+"calc": "N = user-specified synthetic enrollment.",
+"statute": "TEC \u00a748.009 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.009",
+"funds_use": "Provides district size and enrollment-band selection. Also generates the annual $40 materials amount in line 48n."
+},
+"V_PREV": {
+"sof": "7",
+"name": "Prior-tax-year certified property value",
+"desc": "The 2023 certified property value shown for historical context. A direct estimate of current V makes this unnecessary for the core formula.",
+"calc": "Historical lookup only. Do not apply Eanes\u2019s displayed growth factor to every district.",
+"statute": "Government Code \u00a7403.302\nhttps://statutes.capitol.texas.gov/Docs/GV/htm/GV.403.htm#403.302",
+"funds_use": "Not an additional revenue source. Needed only for an optional property-growth/history module."
+},
+"V": {
+"sof": "8",
+"name": "Current certified property value",
+"desc": "The 2024 property value used for school-funding calculations. It represents the district tax base, not tax revenue.",
+"calc": "A * (est: VALUE_PER_ADA)",
+"statute": "TEC \u00a748.256 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.256",
+"funds_use": "Drives the local share, Tier Two equalization and recapture."
+},
+"t": {
+"sof": "9",
+"name": "Adopted M&O tax rate",
+"desc": "The operating tax rate, in dollars per $100 of property value. It combines Tier One with additional enrichment tax effort.",
+"calc": "tr + g_rate + c_rate",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Generates local M&O collections; a tax rate is not itself a payment."
+},
+"g_rate": {
+"sof": "9a",
+"name": "Adopted golden-penny enrichment rate",
+"desc": "Up to eight additional operating-tax pennies above Tier One. Golden pennies receive the higher state guarantee.",
+"calc": "(est: GOLD_ADOPTED_RATE), constrained to 0 through 0.08.",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Calculation input only. Do not add this row to revenue."
+},
+"c_rate": {
+"sof": "9b",
+"name": "Adopted copper-penny enrichment rate",
+"desc": "Additional enrichment effort beyond the first eight pennies. These pennies receive the lower guarantee and may generate recapture.",
+"calc": "(est: COPPER_ADOPTED_RATE), constrained to 0 through 0.09; positive only after the eight golden pennies.",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Calculation input only. Do not add this row to revenue."
+},
+"tr": {
+"sof": "10",
+"name": "Tier One M&O tax rate",
+"desc": "The operating-tax rate assigned to Tier One. The standard synthetic scenario taxes at its maximum compressed rate.",
+"calc": "mcr in the standard scenario; for an explicitly lower-effort scenario use its certified tr, with 0 < tr <= mcr.",
+"statute": "TEC \u00a748.256 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.256",
+"funds_use": "Determines the local fund assignment and the Tier One share of collections."
+},
+"mcr": {
+"sof": "11",
+"name": "Maximum compressed tax rate (MCR)",
+"desc": "The district-specific Tier One tax rate after state tax compression. It is not one identical statewide rate.",
+"calc": "(est: MAX_COMPR_RATE)",
+"statute": "TEC \u00a748.2551 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.2551",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"L": {
+"sof": "12",
+"name": "Adjusted M&O tax collections",
+"desc": "Operating collections after the adjustments used by the SOF. This is a funding-accounting measure, not necessarily cash tax receipts.",
+"calc": "L_RAW - LEASE_LOCAL - TIF_LOCAL + REFUND",
+"statute": "TEC \u00a748.256 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.256",
+"funds_use": "Local M&O funding basis. Do not add C1, Cg and Cc again after including L."
+},
+"L_RAW": {
+"sof": "12a",
+"name": "Local M&O collections before SOF adjustments",
+"desc": "Operating-tax receipts before the listed lease, TIF and refund adjustments.",
+"calc": "(V * t / 100) * K_RAW",
+"statute": "TEC \u00a748.256 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.256",
+"funds_use": "Calculation input only. Do not add this row to revenue."
+},
+"LEASE_LOCAL": {
+"sof": "12b",
+"name": "M&O local share committed to IFA lease purchases",
+"desc": "M&O money reserved for an eligible facility lease-purchase obligation. The facility award is excluded, but this deduction is needed to reproduce M&O collections.",
+"calc": "(est: PY1_IFA_LEASE_PURCH_LOCAL)",
+"statute": "TEC Ch.46; SOF M&O Collections detail\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.46.htm",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"TIF_LOCAL": {
+"sof": "12c",
+"name": "Local payment to a tax increment fund",
+"desc": "Operating-tax money directed to an eligible tax increment financing arrangement instead of remaining available for ordinary school operations.",
+"calc": "(est: PY1_TAX_TIF_PAYMENT)",
+"statute": "Tax Code Ch.311\nhttps://statutes.capitol.texas.gov/Docs/TX/htm/TX.311.htm",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"REFUND": {
+"sof": "12d",
+"name": "Eligible ad valorem tax refunds",
+"desc": "A qualifying tax-refund amount that appears in both the collections adjustment and the state reimbursement. Store one value and reuse it.",
+"calc": "(est: TAX_REFUNDS_261115C)",
+"statute": "TEC \u00a748.2541 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.2541",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"C1": {
+"sof": "12e",
+"name": "Tier One M&O collections",
+"desc": "The portion of adjusted collections attributed to Tier One tax effort.",
+"calc": "L * tr / t",
+"statute": "TEC \u00a748.257 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.257",
+"funds_use": "Used to determine recapture; already included in L."
+},
+"Cg": {
+"sof": "12f",
+"name": "Golden-penny M&O collections",
+"desc": "The portion of collections attributed to the first eight enrichment pennies.",
+"calc": "L * g_rate / t",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Already included in L. Excess golden-penny revenue is retained."
+},
+"Cc": {
+"sof": "12g",
+"name": "Copper-penny M&O collections",
+"desc": "The remaining enrichment collections.",
+"calc": "L - C1 - Cg",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Already included in L. Excess copper-penny funding can be recaptured."
+},
+"b": {
+"sof": "17",
+"name": "District basic allotment",
+"desc": "The base dollar amount used to turn eligible student quantities into funding. The 2024\u201325 maximum is $6,160.",
+"calc": "6160 * tr / mcr in the supported 0 < tr <= mcr scenario; standard tr=mcr gives 6160.",
+"statute": "TEC \u00a748.051 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.051",
+"funds_use": "Shared funding coefficient. Do not add b once per program as a separate award."
+},
+"SAFE_ADA": {
+"sof": "18",
+"name": "School-safety funding ADA",
+"desc": "The attendance measure approved for school-safety funding. It can differ from refined ADA, so do not automatically substitute A.",
+"calc": "(est: SCHOOL_SAFETY_ADA)",
+"statute": "TEC \u00a748.115 (historical; now 48.160) (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.115",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"ASF_ADA": {
+"sof": "19",
+"name": "Available School Fund attendance",
+"desc": "Attendance used to distribute Available School Fund money. Its reporting period differs from current refined ADA.",
+"calc": "(est: ASF_ADA)",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"ASF_RATE": {
+"sof": "20",
+"name": "Available School Fund per-capita rate",
+"desc": "The statewide amount distributed for each unit of ASF attendance in this report year.",
+"calc": "619.868",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "Converts ASF attendance into the dollar amount at line 45."
+},
+"REG": {
+"sof": "21",
+"name": "Regular program allotment",
+"desc": "Base funding for everyday instruction and operation of the district.",
+"calc": "ROUND(b * r_pay, 0)",
+"statute": "TEC \u00a748.051 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.051",
+"funds_use": "Tier One general instruction and operations. This is one component of T1."
+},
+"SM": {
+"sof": "22",
+"name": "Small and mid-sized district allotment",
+"desc": "Extra funding recognizing that smaller districts spread fixed operating costs across fewer students.",
+"calc": "ROUND(s * r_pay, 0)",
+"statute": "TEC \u00a748.101 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.101",
+"funds_use": "Tier One support for the higher per-student costs of small districts."
+},
+"s_small": {
+"sof": "22a",
+"name": "Small-district addition per regular ADA",
+"desc": "Per-attendance-unit addition used to calculate the small-district award.",
+"calc": "ROUND(b * MAX(1600-r_pay,0) * IF(EXTRA_SMALL=1,0.00047,0.0004),0)",
+"statute": "TEC \u00a748.101 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.101",
+"funds_use": "Intermediate coefficient, not the total district award."
+},
+"s_mid": {
+"sof": "22b",
+"name": "Mid-sized addition per regular ADA",
+"desc": "An alternative addition available to qualifying districts offering kindergarten through grade 12.",
+"calc": "IF(K12=1, ROUND(b * MAX(5000-r_pay,0) * 0.000025,0), 0)",
+"statute": "TEC \u00a748.101 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.101",
+"funds_use": "Intermediate coefficient. Use the larger eligible addition, not their sum."
+},
+"s": {
+"sof": "22c",
+"name": "Selected size addition",
+"desc": "The larger eligible small/mid-sized addition.",
+"calc": "MAX(s_small,s_mid)",
+"statute": "TEC \u00a748.101 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.101",
+"funds_use": "Used once for SM and once inside the program-adjusted basic allotment."
+},
+"b_adj": {
+"sof": "22d",
+"name": "Program-adjusted basic allotment",
+"desc": "The basic allotment plus the applicable size addition used by special education, CTE and R-PEP. This is not the WADA denominator.",
+"calc": "b + s",
+"statute": "TEC \u00a748.101 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.101",
+"funds_use": "Shared program coefficient only."
+},
+"EXTRA_SMALL": {
+"sof": "22e",
+"name": "Extra-small county eligibility",
+"desc": "The historical higher small-district multiplier requires fewer than 300 regular-program funding ADA and sole-district county status.",
+"calc": "IF(r_pay < 300 AND SOLE_COUNTY=1,1,0)",
+"statute": "TEC \u00a748.101 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.101",
+"funds_use": "Eligibility switch, not a payment."
+},
+"SPED": {
+"sof": "23",
+"name": "Special education adjusted allotment",
+"desc": "Funding for special-education instruction and services across eligible arrangements, after the ECI deduction.",
+"calc": "SP_GROSS - ECI",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Tier One. At least 55% must support special education under the 2024\u201325 rule; extended-year money is for that program."
+},
+"SP_HOME": {
+"sof": "23a",
+"name": "Homebound funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 5.",
+"calc": "(est: SPECED_HOMEBOUND_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_HOSP": {
+"sof": "23b",
+"name": "Hospital class funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 3.",
+"calc": "(est: SPECED_HOSPITAL_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_SPEECH": {
+"sof": "23c",
+"name": "Speech therapy funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 5.",
+"calc": "(est: SPECED_SPEECH_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_RESOURCE": {
+"sof": "23d",
+"name": "Resource room funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 3.",
+"calc": "(est: SPECED_RESOURCE_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_SELF": {
+"sof": "23e",
+"name": "Self-contained instruction funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 3.",
+"calc": "(est: SPECED_SELF_CONTAIN_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_OFF": {
+"sof": "23f",
+"name": "Off-home-campus instruction funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 2.7.",
+"calc": "(est: SPECED_OFF_CAMP_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_VAC": {
+"sof": "23g",
+"name": "Vocational adjustment class funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 2.3.",
+"calc": "(est: SPECED_VAC_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_STATE": {
+"sof": "23h",
+"name": "State schools funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 2.8.",
+"calc": "(est: SPECED_ST_SCHOOL_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_RES": {
+"sof": "23i",
+"name": "Residential care and treatment funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 4.",
+"calc": "(est: SPECED_RES_CT_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_NONPUB": {
+"sof": "23j",
+"name": "Nonpublic contracts funding quantity",
+"desc": "Eligible instructional time expressed as full-time equivalents, not a count of distinct students. The funding multiplier is 1.7.",
+"calc": "(est: SPECED_NONPUB_FTE)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_MAIN": {
+"sof": "23k",
+"name": "Mainstream special education funding quantity",
+"desc": "Eligible attendance in mainstream instruction. The funding multiplier is 1.15.",
+"calc": "(est: SPECED_MAINSTREAM_ADA)",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SP_ESY_W": {
+"sof": "23l",
+"name": "Weighted extended-year special education FTE",
+"desc": "Extended-year instructional time already multiplied by its arrangement weights. Do not multiply by those weights again.",
+"calc": "(est: SPECED_EYS_WEIGHTED_FTE)",
+"statute": "TEC \u00a748.102(j), historical (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"ESY": {
+"sof": "23m",
+"name": "Extended-year special education award",
+"desc": "Funding for eligible services beyond the usual school year.",
+"calc": "ROUND(0.75 * b_adj * SP_ESY_W * Q_ESY,0)",
+"statute": "TEC \u00a748.102(j), historical (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Included in SP_GROSS. Use these dollars for the extended-year program."
+},
+"SP_GROSS": {
+"sof": "23n",
+"name": "Special education gross award",
+"desc": "Combined special-education funding before the ECI deduction.",
+"calc": "ROUND(b_adj*(5*SP_HOME+3*SP_HOSP+5*SP_SPEECH+3*SP_RESOURCE+3*SP_SELF+2.7*SP_OFF+2.3*SP_VAC),0) + ROUND(2.8*b_adj*SP_STATE,0) + ROUND(4*b_adj*SP_RES,0) + ROUND(1.7*b_adj*SP_NONPUB,0) + ROUND(1.15*b_adj*SP_MAIN,0) + ESY",
+"statute": "TEC \u00a748.102 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Intermediate subtotal. Do not add this and net SPED to T1."
+},
+"ECI": {
+"sof": "23o",
+"name": "Early Childhood Intervention set-aside",
+"desc": "A deduction allocated from special-education funding for early intervention. WADA adds this deduction back.",
+"calc": "ROUND(SP_GROSS * Q_ECI,0)",
+"statute": "TEC \u00a748.102(k), historical (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Subtract once in SPED; add back once for WADA."
+},
+"DYS": {
+"sof": "24",
+"name": "Dyslexia allotment",
+"desc": "Additional funding for eligible students with dyslexia or a related disorder, whether or not they also receive special education.",
+"calc": "ROUND(0.10*b*DYS37,0) + ROUND(0.10*b*DYS43,0)",
+"statute": "TEC \u00a748.103 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.103",
+"funds_use": "Tier One. 100% supports eligible dyslexia services. Overlap with other eligible allotments is allowed."
+},
+"DYS37": {
+"sof": "24a",
+"name": "Dyslexia count outside special education",
+"desc": "Eligible students funded in the non-special-education dyslexia category (PIC 37). This row is a student count, not dollars.",
+"calc": "(est: DYSLEXIA_ENROLL_NONSPED)",
+"statute": "TEC \u00a748.103 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.103",
+"funds_use": "Generates 0.10 \u00d7 b \u00d7 DYS37 within line 24. Do not add the count to revenue."
+},
+"DYS43": {
+"sof": "24b",
+"name": "Dyslexia count within special education",
+"desc": "Eligible students with dyslexia funded in the special-education category (PIC 43).",
+"calc": "(est: DYSLEXIA_ENROLL_SPED)",
+"statute": "TEC \u00a748.103 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.103",
+"funds_use": "Generates 0.10 \u00d7 b \u00d7 DYS43 within line 24."
+},
+"SCE": {
+"sof": "25",
+"name": "Compensatory education allotment",
+"desc": "Extra support for educationally disadvantaged students and specified pregnancy-related and residential services.",
+"calc": "SCE_POV + ROUND(2.41*b*PREG,0) + ROUND(0.20*b*SCE_RES,0)",
+"statute": "TEC \u00a748.104 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.104",
+"funds_use": "Tier One. At least 55% supports compensatory education under the 2024\u201325 rule."
+},
+"COMP1": {
+"sof": "25a",
+"name": "Compensatory education poverty tier 1 count",
+"desc": "Eligible funded students assigned to neighborhood poverty tier 1. The fixed funding weight is 0.225; district economic-disadvantage percentage is not this count.",
+"calc": "(est: TIER_1_STU_CNT)",
+"statute": "TEC \u00a748.104 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.104",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"COMP2": {
+"sof": "25b",
+"name": "Compensatory education poverty tier 2 count",
+"desc": "Eligible funded students assigned to neighborhood poverty tier 2. The fixed funding weight is 0.2375; district economic-disadvantage percentage is not this count.",
+"calc": "(est: TIER_2_STU_CNT)",
+"statute": "TEC \u00a748.104 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.104",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"COMP3": {
+"sof": "25c",
+"name": "Compensatory education poverty tier 3 count",
+"desc": "Eligible funded students assigned to neighborhood poverty tier 3. The fixed funding weight is 0.25; district economic-disadvantage percentage is not this count.",
+"calc": "(est: TIER_3_STU_CNT)",
+"statute": "TEC \u00a748.104 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.104",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"COMP4": {
+"sof": "25d",
+"name": "Compensatory education poverty tier 4 count",
+"desc": "Eligible funded students assigned to neighborhood poverty tier 4. The fixed funding weight is 0.2625; district economic-disadvantage percentage is not this count.",
+"calc": "(est: TIER_4_STU_CNT)",
+"statute": "TEC \u00a748.104 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.104",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"COMP5": {
+"sof": "25e",
+"name": "Compensatory education poverty tier 5 count",
+"desc": "Eligible funded students assigned to neighborhood poverty tier 5. The fixed funding weight is 0.275; district economic-disadvantage percentage is not this count.",
+"calc": "(est: TIER_5_STU_CNT)",
+"statute": "TEC \u00a748.104 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.104",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SCE_POV": {
+"sof": "25f",
+"name": "Poverty-tier compensatory subtotal",
+"desc": "Funding produced by the five poverty-tier student counts.",
+"calc": "b*(0.225*COMP1+0.2375*COMP2+0.25*COMP3+0.2625*COMP4+0.275*COMP5)",
+"statute": "TEC \u00a748.104 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.104",
+"funds_use": "Part of SCE only."
+},
+"PREG": {
+"sof": "25g",
+"name": "Pregnancy-related services FTE",
+"desc": "Eligible instructional time associated with pregnancy-related services.",
+"calc": "(est: PRS_FTE)",
+"statute": "TEC \u00a748.104 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.104",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"SCE_RES": {
+"sof": "25h",
+"name": "Other eligible residential student count",
+"desc": "Eligible non-disadvantaged students without disabilities in specified residential facilities whose parents live outside the district.",
+"calc": "(est: SCE_RES_FAC_NON_ENROLL)",
+"statute": "TEC \u00a748.104 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.104",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"BIL": {
+"sof": "26",
+"name": "Bilingual education allotment",
+"desc": "Additional funding for eligible bilingual/ESL and dual-language services.",
+"calc": "ROUND(b*(0.10*BIL1+0.15*BIL2+0.05*BIL3),0)",
+"statute": "TEC \u00a748.105 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.105",
+"funds_use": "Tier One. At least 55% supports bilingual or special-language programs in 2024\u201325."
+},
+"BIL1": {
+"sof": "26a",
+"name": "Base bilingual/ESL ADA",
+"desc": "Funded EB bilingual/ESL ADA in the 0.10 category, after the pre-K attendance adjustment.",
+"calc": "(est: BIL_ADA_TOT_REFINED)",
+"statute": "TEC \u00a748.105 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.105",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"BIL2": {
+"sof": "26b",
+"name": "Emergent bilingual dual-language ADA",
+"desc": "Funded EB dual-language ADA in the 0.15 category. Do not apply the pre-K adjustment again to this export field.",
+"calc": "(est: BIL_LEP_DUAL_ADA)",
+"statute": "TEC \u00a748.105 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.105",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"BIL3": {
+"sof": "26c",
+"name": "Non-emergent-bilingual dual-language ADA",
+"desc": "Funded non-EB two-way dual-language ADA in the 0.05 category.",
+"calc": "(est: BIL_NONLEP_DUAL_ADA)",
+"statute": "TEC \u00a748.105 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.105",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"CTE": {
+"sof": "27",
+"name": "Career and technical education allotment",
+"desc": "Funding for eligible CTE instructional time and the historical P-TECH/New Tech supplements.",
+"calc": "ROUND(1.10*b_adj*CT1,0)+ROUND(1.28*b_adj*CT2,0)+ROUND(1.47*b_adj*CT3,0)+ROUND(50*PTECH,0)+ROUND(50*NEWTECH,0)",
+"statute": "TEC \u00a748.106 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.106",
+"funds_use": "Tier One. At least 55% supports CTE under the 2024\u201325 rule."
+},
+"CT1": {
+"sof": "27a",
+"name": "CTE tier 1 FTE",
+"desc": "Eligible CTE time outside an approved program of study; weight 1.10.",
+"calc": "(est: VOCED_FTE_TIER_1)",
+"statute": "TEC \u00a748.106 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.106",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"CT2": {
+"sof": "27b",
+"name": "CTE tier 2 FTE",
+"desc": "Eligible levels 1\u20132 CTE time in an approved program of study; weight 1.28.",
+"calc": "(est: VOCED_FTE_TIER_2)",
+"statute": "TEC \u00a748.106 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.106",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"CT3": {
+"sof": "27c",
+"name": "CTE tier 3 FTE",
+"desc": "Eligible levels 3\u20134 CTE time in an approved program of study; weight 1.47.",
+"calc": "(est: VOCED_FTE_TIER_3)",
+"statute": "TEC \u00a748.106 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.106",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"PTECH": {
+"sof": "27d",
+"name": "P-TECH attendance",
+"desc": "Eligible P-TECH ADA; the 2024\u201325 supplement is $50 per ADA.",
+"calc": "(est: VOCED_ADV_PT_ADA)",
+"statute": "TEC \u00a748.106 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.106",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"NEWTECH": {
+"sof": "27e",
+"name": "New Tech Network attendance",
+"desc": "Eligible New Tech Network ADA; the 2024\u201325 supplement is $50 per ADA.",
+"calc": "(est: VOCED_ADV_NT_ADA)",
+"statute": "TEC \u00a748.106 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.106",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"PEG": {
+"sof": "28",
+"name": "Public Education Grant allotment",
+"desc": "Additional funding associated with eligible students transferring under the Public Education Grant program.",
+"calc": "ROUND(0.10*b*PEG_ADA,0)",
+"statute": "TEC \u00a748.107 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.107",
+"funds_use": "Tier One support for eligible transfer students."
+},
+"PEG_ADA": {
+"sof": "28a",
+"name": "Eligible Public Education Grant transfer ADA",
+"desc": "Funded attendance for qualifying transfers, not every student who transfers districts.",
+"calc": "(est: PEG_ADA)",
+"statute": "TEC \u00a748.107 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.107",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"EARLY": {
+"sof": "29",
+"name": "Early education allotment",
+"desc": "Additional support for improving early literacy and mathematics outcomes for eligible students.",
+"calc": "ROUND(0.10*b*K3_TARGET,0)",
+"statute": "TEC \u00a748.108 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.108",
+"funds_use": "Tier One. 100% supports the eligible early literacy/mathematics purpose."
+},
+"K3_TARGET": {
+"sof": "29a",
+"name": "Combined eligible K\u20133 ADA",
+"desc": "Sum of eligible K\u20133 educationally disadvantaged ADA and eligible K\u20133 emergent bilingual ADA. A student meeting both conditions may contribute to both portions.",
+"calc": "(est: EARLY_ED_ADA)",
+"statute": "TEC \u00a748.108 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.108",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"GT": {
+"sof": "30",
+"name": "Gifted and talented adjusted allotment",
+"desc": "Additional funding for identified G/T students, after the attendance cap, statewide adjustment and set-aside.",
+"calc": "GT_PRORATED - GT_SET",
+"statute": "TEC \u00a748.109 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.109",
+"funds_use": "Tier One. 100% supports direct G/T program costs under the 2024\u201325 requirement."
+},
+"GT_N": {
+"sof": "30a",
+"name": "Identified G/T enrollment",
+"desc": "Eligible identified students before the funding cap.",
+"calc": "(est: GT_ENROLL)",
+"statute": "TEC \u00a748.109 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.109",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"GT_CAP": {
+"sof": "30b",
+"name": "G/T award after attendance cap",
+"desc": "G/T funding recognizes at most 5% of district ADA, even when more students are identified.",
+"calc": "ROUND(0.07*b*MIN(GT_N,0.05*A),0)",
+"statute": "TEC \u00a748.109 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.109",
+"funds_use": "Intermediate G/T amount."
+},
+"GT_PRORATED": {
+"sof": "30c",
+"name": "G/T award after statewide adjustment",
+"desc": "Applies the common year/run adjustment for the statewide funding limit.",
+"calc": "ROUND(GT_CAP*Q_GT,0)",
+"statute": "TEC \u00a748.109 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.109",
+"funds_use": "Intermediate G/T amount before its set-aside."
+},
+"GT_SET": {
+"sof": "30d",
+"name": "G/T and MATHCOUNTS set-aside",
+"desc": "Administrative program deduction from the G/T award. It is added back when calculating WADA.",
+"calc": "ROUND(GT_PRORATED*Q_GT_SET,0)",
+"statute": "TEC \u00a748.109 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.109",
+"funds_use": "Subtract once from G/T dollars; add back once for WADA."
+},
+"CCMR": {
+"sof": "31",
+"name": "College, career or military readiness outcomes bonus (CCMR)",
+"desc": "Rewards qualifying graduate outcomes above applicable thresholds. The funded counts already apply the threshold rules.",
+"calc": "5000*CCMR_ED + 3000*CCMR_NON + 2000*CCMR_SP",
+"statute": "TEC \u00a748.110 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.110",
+"funds_use": "Tier One. At least 55% supports grades 8\u201312 readiness improvements in 2024\u201325."
+},
+"CCMR_ED": {
+"sof": "31a",
+"name": "Funded educationally disadvantaged CCMR graduates",
+"desc": "Qualifying funded graduate count for the Class of 2023 used in 2024\u201325 funding. Do not subtract the threshold a second time.",
+"calc": "(est: CCMR_ECODIS_ENROLL)",
+"statute": "TEC \u00a748.110 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.110",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"CCMR_NON": {
+"sof": "31b",
+"name": "Funded non-disadvantaged CCMR graduates",
+"desc": "Qualifying funded graduate count for the Class of 2023 used in 2024\u201325 funding. Do not subtract the threshold a second time.",
+"calc": "(est: CCMR_NONECODIS_ENROLL)",
+"statute": "TEC \u00a748.110 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.110",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"CCMR_SP": {
+"sof": "31c",
+"name": "Funded special-education CCMR graduates",
+"desc": "Qualifying funded graduate count for the Class of 2023 used in 2024\u201325 funding. Do not subtract the threshold a second time.",
+"calc": "(est: CCMR_SPED_ENROLL)",
+"statute": "TEC \u00a748.110 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.110",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"GROW": {
+"sof": "32",
+"name": "Fast-growth allotment",
+"desc": "Support for districts with sufficient historical enrollment growth. For the restricted-input synthetic model, estimate the final award directly.",
+"calc": "(est: FGA_ALLOT_ADJ)",
+"statute": "TEC \u00a748.111 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.111",
+"funds_use": "Tier One. Direct dollar estimation replaces the detailed growth calculation; do not add both."
+},
+"TIA": {
+"sof": "33",
+"name": "Teacher Incentive Allotment (TIA)",
+"desc": "Additional funding generated by designated teachers, plus approved fee reimbursement.",
+"calc": "TIA_M_N*TIA_M_RATE + TIA_E_N*TIA_E_RATE + TIA_R_N*TIA_R_RATE + TIA_FEE",
+"statute": "TEC \u00a748.112 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.112",
+"funds_use": "Tier One. At least 90% of each designation-generated allotment supports teacher compensation at its generating campus under the historical rule; fee reimbursement is tracked separately."
+},
+"TIA_M_N": {
+"sof": "33a",
+"name": "Master designated teacher count",
+"desc": "Number of funded master designations. A zero count produces no designation award.",
+"calc": "(est: TIA_MAST_TCHR_CNT)",
+"statute": "TEC \u00a748.112 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.112",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"TIA_M_RATE": {
+"sof": "33b",
+"name": "Average award per master teacher",
+"desc": "Average funding per funded designation. The statutory campus calculation reflects student need and rural status; district predictors give an approximation.",
+"calc": "IF(TIA_M_N=0,0,(est: TIA_M_RATE)); positive-count prediction must remain within 12000\u201332000.",
+"statute": "TEC \u00a748.112 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.112",
+"funds_use": "Calculation input only. Do not add this row to revenue."
+},
+"TIA_E_N": {
+"sof": "33c",
+"name": "Exemplary designated teacher count",
+"desc": "Number of funded exemplary designations. A zero count produces no designation award.",
+"calc": "(est: TIA_EXEMP_TCHR_CNT)",
+"statute": "TEC \u00a748.112 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.112",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"TIA_E_RATE": {
+"sof": "33d",
+"name": "Average award per exemplary teacher",
+"desc": "Average funding per funded designation. The statutory campus calculation reflects student need and rural status; district predictors give an approximation.",
+"calc": "IF(TIA_E_N=0,0,(est: TIA_E_RATE)); positive-count prediction must remain within 6000\u201318000.",
+"statute": "TEC \u00a748.112 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.112",
+"funds_use": "Calculation input only. Do not add this row to revenue."
+},
+"TIA_R_N": {
+"sof": "33e",
+"name": "Recognized designated teacher count",
+"desc": "Number of funded recognized designations. A zero count produces no designation award.",
+"calc": "(est: TIA_RECOG_TCHR_CNT)",
+"statute": "TEC \u00a748.112 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.112",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"TIA_R_RATE": {
+"sof": "33f",
+"name": "Average award per recognized teacher",
+"desc": "Average funding per funded designation. The statutory campus calculation reflects student need and rural status; district predictors give an approximation.",
+"calc": "IF(TIA_R_N=0,0,(est: TIA_R_RATE)); positive-count prediction must remain within 3000\u20139000.",
+"statute": "TEC \u00a748.112 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.112",
+"funds_use": "Calculation input only. Do not add this row to revenue."
+},
+"TIA_FEE": {
+"sof": "33g",
+"name": "TIA fee reimbursement",
+"desc": "Approved reimbursement of eligible teacher-designation expenses.",
+"calc": "(est: TIA_FEE_REIMB)",
+"statute": "TEC \u00a748.112 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.112",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"MENTOR": {
+"sof": "34",
+"name": "Mentor program allotment",
+"desc": "Funding for approved support and mentoring of eligible beginning teachers.",
+"calc": "(est: MENTOR_ALLOT)",
+"statute": "TEC \u00a748.114 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.114",
+"funds_use": "Tier One funding for approved mentor-program purposes."
+},
+"SAFETY": {
+"sof": "35",
+"name": "School safety allotment",
+"desc": "Support for campus safety and security. The 2024\u201325 formula has an attendance portion and a campus portion.",
+"calc": "ROUND(10*SAFE_ADA,0) + 15000*CAMPUSES",
+"statute": "TEC \u00a748.115 (historical; now 48.160) (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.115",
+"funds_use": "Tier One Subchapter C in 2024\u201325; therefore included in WADA. Restricted to eligible safety/security purposes."
+},
+"CAMPUSES": {
+"sof": "35a",
+"name": "Eligible school-safety campus count",
+"desc": "Number of campuses eligible for the safety award. Excludes ineligible virtual-only or non-district-controlled facilities.",
+"calc": "User-specified eligible campus count.",
+"statute": "TEC \u00a748.115 (historical; now 48.160) (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.115",
+"funds_use": "Generates $15,000 per eligible campus in line 35."
+},
+"RPEP": {
+"sof": "36",
+"name": "Rural Pathway Excellence Partnership award (R-PEP)",
+"desc": "Support for approved rural pathway partnerships and qualifying graduate outcomes. Rural status alone does not establish participation.",
+"calc": "ROUND((1.15*b_adj*RP_ED + 1.11*b_adj*RP_NON + RP_BONUS)*Q_RP,0)",
+"statute": "TEC \u00a748.118 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.118",
+"funds_use": "Tier One for approved pathway participation and outcomes."
+},
+"RP_ED": {
+"sof": "36a",
+"name": "R-PEP disadvantaged participant FTE",
+"desc": "Eligible partnership instructional time for educationally disadvantaged students.",
+"calc": "(est: RPEP_ECODIS_FTE)",
+"statute": "TEC \u00a748.118 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.118",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"RP_NON": {
+"sof": "36b",
+"name": "R-PEP other participant FTE",
+"desc": "Eligible partnership instructional time for other students.",
+"calc": "(est: RPEP_NONECODIS_FTE)",
+"statute": "TEC \u00a748.118 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.118",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"RP_BONUS": {
+"sof": "36c",
+"name": "R-PEP graduate outcomes bonus",
+"desc": "Funding for qualifying graduate outcomes: $1,500 per disadvantaged graduate, $700 per other graduate and an additional $1,500 per qualifying special-education graduate.",
+"calc": "0 for the supplied 2024\u201325 benchmark, where the reported partnership total is fully explained by participant FTE awards. For a positive-outcome scenario: 1500*RP_GRAD_ED + 700*RP_GRAD_NON + 1500*RP_GRAD_SP.",
+"statute": "TEC \u00a748.118 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.118",
+"funds_use": "Included inside RPEP only. No separate funded graduate counts are supplied."
+},
+"TRAN": {
+"sof": "37",
+"name": "Transportation allotment",
+"desc": "Funding for eligible transportation services. The SOF provides award dollars, not eligible route miles.",
+"calc": "TRAN_REG + TRAN_PRIV + TRAN_SP + TRAN_CT",
+"statute": "TEC \u00a748.151 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.151",
+"funds_use": "Tier One Subchapter D; excluded from WADA. Supports eligible transport services."
+},
+"TRAN_REG": {
+"sof": "37a",
+"name": "Regular transportation award",
+"desc": "The reported dollar award for regular transportation. These fields are not mileage or student counts.",
+"calc": "(est: TRANS_REG_ALLOT)",
+"statute": "TEC \u00a748.151 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.151",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"TRAN_PRIV": {
+"sof": "37b",
+"name": "Private transportation award",
+"desc": "The reported dollar award for private transportation. These fields are not mileage or student counts.",
+"calc": "(est: TRANS_PRIVATE_ALLOT)",
+"statute": "TEC \u00a748.151 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.151",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"TRAN_SP": {
+"sof": "37c",
+"name": "Special-education transportation award",
+"desc": "The reported dollar award for special-education transportation. These fields are not mileage or student counts.",
+"calc": "(est: TRANS_SPECED_ALLOT)",
+"statute": "TEC \u00a748.151 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.151",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"TRAN_CT": {
+"sof": "37d",
+"name": "CTE transportation award",
+"desc": "The reported dollar award for cte transportation. These fields are not mileage or student counts.",
+"calc": "(est: TRANS_VOCED_ALLOT)",
+"statute": "TEC \u00a748.151 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.151",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"NIFA": {
+"sof": "38",
+"name": "New Instructional Facility Allotment (NIFA)",
+"desc": "Funding for approved new facilities, based on eligible attendance, operational timing and any funding proration.",
+"calc": "(est: NIFA_ALLOT)",
+"statute": "TEC \u00a748.152 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.152",
+"funds_use": "Tier One Subchapter D; excluded from WADA. Supports qualifying new-facility operating costs."
+},
+"DROP_RES": {
+"sof": "39",
+"name": "Dropout recovery and residential placement allotment",
+"desc": "Additional funding for eligible dropout-recovery and residential-placement attendance.",
+"calc": "ROUND(275*DROP_ADA,0)+ROUND(275*RES_ADA,0)",
+"statute": "TEC \u00a748.153 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.153",
+"funds_use": "Tier One Subchapter D; excluded from WADA. Separate from residential SpEd and compensatory funding."
+},
+"DROP_ADA": {
+"sof": "39a",
+"name": "Dropout recovery attendance",
+"desc": "Attendance in a qualifying dropout-recovery program.",
+"calc": "(est: DROPOUT_ADA)",
+"statute": "TEC \u00a748.153 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.153",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"RES_ADA": {
+"sof": "39b",
+"name": "Residential placement attendance",
+"desc": "Attendance associated with qualifying residential-placement facilities for this award.",
+"calc": "(est: RES_FAC_ADA)",
+"statute": "TEC \u00a748.153 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.153",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"TUITION": {
+"sof": "40",
+"name": "Tuition allotment for grades not offered",
+"desc": "Approved support for tuition paid when a district does not offer all grade levels.",
+"calc": "(est: TUITION_PAID)",
+"statute": "TEC \u00a748.154 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.154",
+"funds_use": "Tier One Subchapter D; excluded from WADA. Supports eligible tuition arrangements."
+},
+"ASSESS": {
+"sof": "41",
+"name": "College preparation assessment reimbursement",
+"desc": "Approved reimbursement for eligible college-preparation assessments.",
+"calc": "(est: COLLEGE_PREP_REIMB)",
+"statute": "TEC \u00a748.155 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.155",
+"funds_use": "Tier One Subchapter D; excluded from WADA. Reimburses eligible assessment costs."
+},
+"CERT": {
+"sof": "42",
+"name": "Certification examination reimbursement",
+"desc": "Approved reimbursement for qualifying certification examinations.",
+"calc": "(est: CERT_EXAM_REIMB)",
+"statute": "TEC \u00a748.156 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.156",
+"funds_use": "Tier One Subchapter D; excluded from WADA. Reimburses eligible certification costs."
+},
+"T1": {
+"sof": "43",
+"name": "Total cost of Tier One",
+"desc": "Total formula entitlement for the basic program and eligible additional programs. Local taxes and state funds jointly finance it.",
+"calc": "B + TRAN + NIFA + DROP_RES + TUITION + ASSESS + CERT",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "Entitlement subtotal. Do not add T1 to local taxes and state shares when calculating total resources."
+},
+"F": {
+"sof": "44",
+"name": "Local fund assignment",
+"desc": "The local tax contribution assigned by the Tier One formula. It differs from actual tax collections. Store as a positive amount even though the SOF displays a deduction.",
+"calc": "ROUND(V*tr/100,0)",
+"statute": "TEC \u00a748.256 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.256",
+"funds_use": "Subtract when calculating the state Tier One share. It is not a second local revenue stream."
+},
+"ASF": {
+"sof": "45",
+"name": "Available School Fund distribution",
+"desc": "State funding distributed using ASF attendance and the per-capita rate. It pays part of Tier One.",
+"calc": "ROUND(ASF_ADA*ASF_RATE,0)",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "Deduct when calculating S1, then include once in total state aid. Line 51 is the same money."
+},
+"S1": {
+"sof": "46",
+"name": "State share of Tier One",
+"desc": "State funding needed after the assigned local share and ASF distribution are applied to Tier One.",
+"calc": "MAX(T1-F-ASF,0)",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "State contribution to Tier One. A zero state share does not mean the district has no Tier One funding."
+},
+"S2": {
+"sof": "47",
+"name": "Tier Two state aid",
+"desc": "State support for additional operating-tax effort, using separate guarantees for golden and copper pennies.",
+"calc": "Sg + Sc",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "State enrichment aid only. Local enrichment collections already appear in L."
+},
+"dtr_g": {
+"sof": "47a",
+"name": "Golden-penny effective district tax rate (DTR1)",
+"desc": "Effective tax effort calculated from golden collections and certified property value. It can differ from the adopted golden rate.",
+"calc": "ROUND(100*Cg/V,4)",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Input to golden-penny entitlement and local share."
+},
+"dtr_c": {
+"sof": "47b",
+"name": "Copper-penny effective district tax rate (DTR2)",
+"desc": "Effective tax effort calculated from copper collections and certified property value.",
+"calc": "ROUND(100*Cc/V,4)",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Input to copper-penny entitlement and local share."
+},
+"Eg": {
+"sof": "47c",
+"name": "Golden-penny guaranteed entitlement",
+"desc": "Guaranteed funding associated with golden tax effort. Wealthier districts can retain local golden collections above this amount.",
+"calc": "W * 129.52 * dtr_g * 100",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Guarantee used to calculate state aid. Do not add the full guarantee on top of local collections."
+},
+"Lg": {
+"sof": "47d",
+"name": "Golden-penny local share",
+"desc": "Local contribution attributed to golden-penny effective tax effort.",
+"calc": "ROUND(V*dtr_g/100,0)",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Calculation share only; not additional receipts."
+},
+"Sg": {
+"sof": "47e",
+"name": "Golden-penny state aid",
+"desc": "State funding that fills a shortfall below the golden-penny guarantee.",
+"calc": "MAX(Eg-Lg,0)",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Included in S2 once."
+},
+"Ec": {
+"sof": "47f",
+"name": "Copper-penny guaranteed entitlement",
+"desc": "Guaranteed funding associated with copper tax effort. The 2024\u201325 yield is $49.28 per WADA per penny.",
+"calc": "W * 49.28 * dtr_c * 100",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Guarantee used in state aid and copper recapture."
+},
+"Lc": {
+"sof": "47g",
+"name": "Copper-penny local share",
+"desc": "Local contribution attributed to copper-penny effective tax effort.",
+"calc": "ROUND(V*dtr_c/100,0)",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Calculation share only; not additional receipts."
+},
+"Sc": {
+"sof": "47h",
+"name": "Copper-penny state aid",
+"desc": "State funding that fills a shortfall below the copper-penny guarantee.",
+"calc": "MAX(Ec-Lc,0)",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Included in S2 once. Local excess is handled in recapture."
+},
+"O": {
+"sof": "48",
+"name": "Other programs, net",
+"desc": "Additional operating awards and signed adjustments outside the Tier One and Tier Two subtotals. Includes materials and any state aid withheld for recapture.",
+"calc": "ATTEND_SOLD + TIF_AID + CH313 + CREDRECAP + TSBVI + TSD + TSBVI_COMP + TSD_COMP + PARTNER + REFUND_AID + HOM_CEIL + HOM_EXEMPT + COMP_AID + SAIM + OER + UIL + TXFIRST + OTHER_ADJ",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "State operating subtotal. Negative amounts reduce state payments. Do not add the component rows again after including O."
+},
+"ATTEND_SOLD": {
+"sof": "48a",
+"name": "Attendance credit sold adjustment",
+"desc": "Adjustment to state aid associated with selling attendance credit to another district.",
+"calc": "0 in the no-attendance-credit-contract scenario; otherwise the signed amount from the approved contract/SOF detail.",
+"statute": "TEC \u00a749.153 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.49.htm#49.153",
+"funds_use": "Included once in O. Any separate contract receipt must be reconciled before extending the standard revenue total."
+},
+"TIF_AID": {
+"sof": "48b",
+"name": "Supplemental state TIF payment",
+"desc": "State payment associated with an eligible tax increment financing arrangement. Distinct from the local TIF deduction.",
+"calc": "(est: SUPP_TIF_PAYMENT)",
+"statute": "Tax Code Ch.311\nhttps://statutes.capitol.texas.gov/Docs/TX/htm/TX.311.htm",
+"funds_use": "Additional state operating aid in O."
+},
+"CH313": {
+"sof": "48c",
+"name": "Legacy Chapter 313 tax credit",
+"desc": "State funding adjustment for qualifying legacy property-tax limitation agreements.",
+"calc": "(est: CH313_TAX_CREDIT)",
+"statute": "Tax Code former Ch.313; SOF Other Programs detail\nhttps://statutes.capitol.texas.gov/Docs/TX/htm/TX.313.htm",
+"funds_use": "Additional operating adjustment in O."
+},
+"CREDRECAP": {
+"sof": "48d",
+"name": "Chapter 48 aid netted against recapture",
+"desc": "State aid withheld to settle recapture. This changes payment routing, not the total recapture obligation or the CAD credit.",
+"calc": "0 for synthetic gross-settlement presentation; use the negative reported CREDRECAP only when reconciling historical netting.",
+"statute": "TEC \u00a748.257 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.257",
+"funds_use": "Included in O and canceled in the final resource reconciliation so recapture is not deducted twice."
+},
+"TSBVI": {
+"sof": "48e",
+"name": "Texas School for the Blind and Visually Impaired adjustment",
+"desc": "Signed state-aid charge or adjustment for eligible district students served by the named state school. Preserve the source sign.",
+"calc": "(est: TSBVI_FOUNDATION_AMT)",
+"statute": "TEC \u00a730.003\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.30.htm#30.003",
+"funds_use": "Signed adjustment in O."
+},
+"TSD": {
+"sof": "48f",
+"name": "Texas School for the Deaf adjustment",
+"desc": "Signed state-aid charge or adjustment for eligible district students served by the named state school. Preserve the source sign.",
+"calc": "(est: TSD_FOUNDATION_AMT)",
+"statute": "TEC \u00a730.003\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.30.htm#30.003",
+"funds_use": "Signed adjustment in O."
+},
+"TSBVI_COMP": {
+"sof": "48g",
+"name": "TSBVI historical compression adjustment",
+"desc": "Separate legacy adjustment shown in the SOF Other Programs detail.",
+"calc": "0 in the standard synthetic scenario; if applicable, import the signed district-detail adjustment.",
+"statute": "TEC \u00a730.003; SOF Other Programs detail\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.30.htm#30.003",
+"funds_use": "Included once in O. Do not invent an average from absent source fields."
+},
+"TSD_COMP": {
+"sof": "48h",
+"name": "TSD historical compression adjustment",
+"desc": "Separate legacy adjustment shown in the SOF Other Programs detail.",
+"calc": "0 in the standard synthetic scenario; if applicable, import the signed district-detail adjustment.",
+"statute": "TEC \u00a730.003; SOF Other Programs detail\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.30.htm#30.003",
+"funds_use": "Included once in O. Do not invent an average from absent source fields."
+},
+"PARTNER": {
+"sof": "48i",
+"name": "Partnership campus additional aid",
+"desc": "Additional aid for an approved partnership operating a district campus.",
+"calc": "(est: SB1882_TOT_AID)",
+"statute": "TEC \u00a748.252 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.252",
+"funds_use": "Additional operating aid in O."
+},
+"REFUND_AID": {
+"sof": "48j",
+"name": "Certain ad valorem tax refund aid",
+"desc": "State reimbursement associated with the same eligible tax refunds used in the collections detail.",
+"calc": "REFUND",
+"statute": "TEC \u00a748.2541 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.2541",
+"funds_use": "Add once in O. Reuse line 12d; do not fit a second refund model."
+},
+"HOM_CEIL": {
+"sof": "48k",
+"name": "M&O homestead tax-ceiling aid",
+"desc": "Operating aid that protects eligible funding affected by limits on elderly or disabled homeowners\u2019 tax increases.",
+"calc": "(est: ASAHE_065)",
+"statute": "TEC \u00a748.2542 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.2542",
+"funds_use": "Additional operating aid in O. Do not substitute the facilities ASAHE field."
+},
+"HOM_EXEMPT": {
+"sof": "48l",
+"name": "M&O homestead exemption operations aid",
+"desc": "Operating aid for an eligible loss under the applicable before/after homestead-exemption comparison.",
+"calc": "(est: ASAHE)",
+"statute": "TEC \u00a748.2543 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.2543",
+"funds_use": "Additional operating aid in O. Different from tax-ceiling aid and compression aid."
+},
+"COMP_AID": {
+"sof": "48m",
+"name": "Additional aid for districts affected by compression",
+"desc": "Separate operating aid for qualifying effects of tax compression.",
+"calc": "(est: ASA_TC_48_283)",
+"statute": "TEC \u00a748.283 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.283",
+"funds_use": "Additional operating aid in O."
+},
+"SAIM": {
+"sof": "48n",
+"name": "State-approved instructional-materials entitlement",
+"desc": "Annual entitlement for eligible state-approved instructional materials. It is separate from the older biennial IMTA allocation.",
+"calc": "40*N",
+"statute": "TEC \u00a748.307 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.307",
+"funds_use": "Restricted materials funding included in O and reclassified to fund 410 at line 52."
+},
+"OER": {
+"sof": "48o",
+"name": "Open education resource materials entitlement",
+"desc": "Annual entitlement for qualifying use of state-developed open education resource materials.",
+"calc": "20*OER_N",
+"statute": "TEC \u00a748.308 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.308",
+"funds_use": "Restricted materials funding included in O and line 52."
+},
+"OER_N": {
+"sof": "48oa",
+"name": "OER entitlement-equivalent eligible enrollment",
+"desc": "Eligible-enrollment equivalent reconstructed from the reported annual entitlement. It is not all district enrollment unless the eligibility evidence supports that.",
+"calc": "(est: OER_ELIGIBLE_EQUIV)",
+"statute": "TEC \u00a748.308 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.308",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"UIL": {
+"sof": "48p",
+"name": "Non-enrolled student UIL allotment",
+"desc": "Funding for eligible non-enrolled students participating in district University Interscholastic League activities.",
+"calc": "1500*UIL_N",
+"statute": "TEC \u00a748.305 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.305",
+"funds_use": "Additional operating aid in O for eligible participation."
+},
+"UIL_N": {
+"sof": "48pa",
+"name": "Eligible non-enrolled UIL participants",
+"desc": "Qualifying participants who are not enrolled in the district.",
+"calc": "(est: NE_UIL_STUD_COUNT)",
+"statute": "TEC \u00a748.305 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.305",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"TXFIRST": {
+"sof": "48q",
+"name": "Texas First early-completion adjustment",
+"desc": "Signed funding adjustment associated with qualifying early high-school completion.",
+"calc": "(est: TX_FIRST_EHS_ADJ)",
+"statute": "TEC \u00a748.006; Texas First program\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.006",
+"funds_use": "Signed adjustment in O."
+},
+"OTHER_ADJ": {
+"sof": "48r",
+"name": "Other authorized M&O adjustment",
+"desc": "A reconciliation entry for an authorized operating adjustment outside the standard traditional-district components.",
+"calc": "0 in the standard scenario. Any nonzero amount requires a named authorized adjustment and supporting detail.",
+"statute": "SOF Other Programs detail; authority depends on the named adjustment.",
+"funds_use": "Included once in O. Never use as an unexplained plug to force agreement."
+},
+"FSP_OPS": {
+"sof": "49",
+"name": "Total FSP operations funding",
+"desc": "State operating funding from Tier One, Tier Two and Other Programs. It does not include ASF or local tax collections.",
+"calc": "S1 + S2 + O",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "State subtotal including annual materials. Do not add lines 46\u201348 again."
+},
+"FSF": {
+"sof": "50",
+"name": "Foundation School Fund operating aid",
+"desc": "The operating state-aid amount classified to general fund 199/object 5812 after separating materials funding.",
+"calc": "FSP_OPS - IMTF",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "A reporting classification of dollars already in line 49."
+},
+"ASF_FUND": {
+"sof": "51",
+"name": "Available School Fund aid classification",
+"desc": "The same ASF distribution shown at line 45, classified to fund 199/object 5811.",
+"calc": "ASF",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "Do not add line 45 and line 51 as separate sources."
+},
+"IMTF": {
+"sof": "52",
+"name": "Instructional Materials and Technology Fund entitlement",
+"desc": "Annual materials entitlements classified to fund 410/object 5829. This is not the biennial IMTA allocation.",
+"calc": "SAIM + OER",
+"statute": "TEC \u00a7\u00a748.307\u201348.308 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.307",
+"funds_use": "Restricted annual materials. Already included in O and line 49."
+},
+"STATE_MO": {
+"sof": "57",
+"name": "Total M&O state aid only",
+"desc": "M&O-only replacement for the original SOF line 57, which also includes facilities aid.",
+"calc": "FSF + ASF_FUND + IMTF",
+"statute": "TEC \u00a748.266 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.266",
+"funds_use": "State operating resources only. Excludes original SOF lines 53\u201356."
+},
+"R": {
+"sof": "58",
+"name": "Final local revenue in excess of entitlement (recapture)",
+"desc": "Operating revenue the district must remit after applicable recapture adjustments and appraisal-cost credit. Store as a positive amount and subtract in total resources.",
+"calc": "MAX(R1 + R2 - CAD_CREDIT,0)",
+"statute": "TEC \u00a748.257 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.257",
+"funds_use": "Reduces available operating resources. This is not I&S and is not the same as CREDRECAP."
+},
+"R1": {
+"sof": "58a",
+"name": "Gross Tier One recapture",
+"desc": "Tier One excess after the adjustment for collections.",
+"calc": "MAX(MIN(F,C1) - (T1-ASF),0)",
+"statute": "TEC \u00a748.257 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.257",
+"funds_use": "Part of gross recapture before CAD credit."
+},
+"R2": {
+"sof": "58b",
+"name": "Gross copper-penny recapture",
+"desc": "Local copper-penny share above its guaranteed entitlement. Golden-penny excess has no matching recapture term.",
+"calc": "MAX(Lc-Ec,0)",
+"statute": "TEC \u00a748.202 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.202",
+"funds_use": "Part of gross recapture before CAD credit."
+},
+"CAD_CREDIT": {
+"sof": "58c",
+"name": "CAD appraisal-cost credit",
+"desc": "Eligible appraisal-cost credit that reduces recapture. It is separate from state aid netted against recapture.",
+"calc": "IF(R1+R2=0,0,(est: CAD_CREDIT_ACTUAL)). Constrain the estimate to 0 through R1+R2.\nINFERRED calculation: Gross Tier One recapture =\nMAX(MIN(TIER_I_LOCAL_SHARE, MO_COLL_LV1)\n    - (TIER_I_TOT_COST_P2 - ASF_ALLOT), 0)\n\nGross copper-penny recapture =\nMAX(TIER_II_LOCAL_REV_LV3 - TIER_II_ENT_LV3, 0)\n\nCAD_CREDIT_INFERRED =\nGross Tier One recapture\n+ Gross copper-penny recapture\n- RECAPTURE",
+"statute": "TEC \u00a749.157 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.49.htm#49.157",
+"funds_use": "Reduces recapture once. Do not add it separately as revenue."
+},
+"REV_MO": {
+"sof": "T1",
+"name": "Total formula-based M&O resources including annual materials",
+"desc": "The app\u2019s state-plus-local operating-resource estimate after recapture, using the SOF adjusted-collections basis. It is not a fiscal-year cash-receipts total.",
+"calc": "L + STATE_MO - R - CREDRECAP",
+"statute": "Model definition; no separate statutory award.",
+"funds_use": "Final resource total. Excludes I&S, federal grants, fundraising and other nonformula local income. Annual materials remain included."
+},
+"REV_CORE": {
+"sof": "T2",
+"name": "Core operating resources excluding annual materials",
+"desc": "A separate view that removes the restricted annual materials entitlements from the total operating-resource estimate.",
+"calc": "REV_MO - IMTF",
+"statute": "Model definition; no separate statutory award.",
+"funds_use": "Alternative presentation of the same model. Do not add this total to REV_MO."
+},
+"REV_PER_STUDENT": {
+"sof": "T3",
+"name": "Formula resources per enrolled student",
+"desc": "Total modeled M&O resources divided by district enrollment.",
+"calc": "REV_MO / N if N>0",
+"statute": "Model definition; no separate statutory award.",
+"funds_use": "Comparison metric, not an additional award."
+},
+"ED_SHARE": {
+"sof": "P1",
+"name": "Economically disadvantaged enrollment share",
+"desc": "Share of enrolled students classified as economically disadvantaged. Store 40% as 0.40. This is a predictor, not the five-tier funded SCE count.",
+"calc": "User-specified ED_SHARE between 0 and 1.",
+"statute": "PEIMS demographic reporting; model predictor.",
+"funds_use": "Used to estimate district program quantities. It does not generate an independent allotment."
+},
+"DIST_TYPE": {
+"sof": "P2",
+"name": "District community type",
+"desc": "The research classification, such as rural, suburban or urban. This differs from TEA\u2019s legal district entity-type code.",
+"calc": "User-selected category using the same coding as training. Encode categories explicitly; do not use numeric codes as a continuous scale.",
+"statute": "TEA district community classification; model predictor.",
+"funds_use": "Used to estimate other inputs. No automatic payment follows from a label alone."
+},
+"ENROLL_BAND": {
+"sof": "P3",
+"name": "Enrollment band",
+"desc": "A grouping of enrollment sizes used to estimate averages for comparable districts.",
+"calc": "Assign N to predeclared nonoverlapping enrollment bands; store the exact cutoffs with each fitted model.",
+"statute": "Model design; no TEC funding coefficient.",
+"funds_use": "Used for estimation only. Avoid tiny cells formed by crossing many bands and district types."
+},
+"GRADE_SPAN": {
+"sof": "P4",
+"name": "Grade-span scenario",
+"desc": "Grades offered by the synthetic district. Needed for small/mid, sparsity and tuition eligibility.",
+"calc": "Choose K12, K8, K6 or explicitly supported border K4. Other grade spans require a documented eligibility rule.",
+"statute": "TEC \u00a748.052 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.052",
+"funds_use": "Eligibility input only."
+},
+"K12": {
+"sof": "P5",
+"name": "Kindergarten-through-grade-12 indicator",
+"desc": "Whether the district offers the complete K\u201312 program.",
+"calc": "IF(GRADE_SPAN=\"K12\",1,0)",
+"statute": "TEC \u00a748.101 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.101",
+"funds_use": "Eligibility switch only."
+},
+"SOLE_COUNTY": {
+"sof": "P6",
+"name": "Sole operating district in county",
+"desc": "Whether the district satisfies the sole-district county condition for the extra-small addition.",
+"calc": "User-specified or verified metadata. Do not infer from rural type or campus count.",
+"statute": "TEC \u00a748.101 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.101",
+"funds_use": "Eligibility switch only."
+},
+"A_PREV": {
+"sof": "P7",
+"name": "Prior-year refined ADA for sparsity eligibility",
+"desc": "Prior-year attendance used to evaluate the sparsity minimum when current attendance alone is insufficient.",
+"calc": "(est: PY1_ADA_TOT_REFINED)",
+"statute": "TEC \u00a748.052 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.052",
+"funds_use": "Input to its parent calculation. It is not an additional payment."
+},
+"DIST30": {
+"sof": "P8",
+"name": "Thirty-mile sparsity condition",
+"desc": "Whether the applicable bus-route distance to the nearest high-school district meets the historical thirty-mile condition.",
+"calc": "Verified distance condition or explicit scenario choice.",
+"statute": "TEC \u00a748.052 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.052",
+"funds_use": "Eligibility switch only."
+},
+"BORDER_K4": {
+"sof": "P9",
+"name": "Border K\u20134 sparsity eligibility",
+"desc": "Whether all special interstate-sharing conditions in \u00a748.052(b) apply.",
+"calc": "Require BORDER_K4=1 before using the special K4 floor. Rural location alone is insufficient.",
+"statute": "TEC \u00a748.052 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.052",
+"funds_use": "Eligibility switch only."
+},
+"K_RAW": {
+"sof": "P10",
+"name": "Raw-collections calibration ratio",
+"desc": "Estimated relationship between raw operating collections and certified value times the adopted operating rate.",
+"calc": "(est: K_RAW); defined and trained once in line 12a.",
+"statute": "Model calibration; no statutory constant.",
+"funds_use": "Reused in line 12a. Do not also apply the older Tier-One k_tax calibration."
+},
+"Q_GT": {
+"sof": "P11",
+"name": "2024\u201325 G/T proration parameter",
+"desc": "Common G/T statewide/run funding adjustment. It is not fitted against district demographics.",
+"calc": "0.9853869769975627 as a supplied-data approximation; replace with verified TEA run factor for exact historical reconciliation.",
+"statute": "TEC \u00a748.109 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.109",
+"funds_use": "Applies inside G/T only."
+},
+"Q_GT_SET": {
+"sof": "P12",
+"name": "2024\u201325 G/T set-aside share",
+"desc": "Proportional deduction used for the G/T/MATHCOUNTS set-aside.",
+"calc": "0.0063751432435044985 as a supplied-data approximation.",
+"statute": "TEC \u00a748.109 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.109",
+"funds_use": "Applies inside G/T only."
+},
+"Q_ECI": {
+"sof": "P13",
+"name": "2024\u201325 ECI set-aside share",
+"desc": "Proportional deduction from gross special-education funding.",
+"calc": "0.002623487707478946 as a supplied-data approximation.",
+"statute": "TEC \u00a748.102(k), historical (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Applies inside special education only."
+},
+"Q_ESY": {
+"sof": "P14",
+"name": "Extended-year statewide adjustment",
+"desc": "Any statewide reduction required by the historical extended-year funding limit.",
+"calc": "1 for the supplied-data benchmark; use the verified statewide factor if a different run imposes a reduction.",
+"statute": "TEC \u00a748.102(j), historical (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.102",
+"funds_use": "Applies inside ESY only."
+},
+"Q_RP": {
+"sof": "P15",
+"name": "R-PEP statewide adjustment",
+"desc": "Any statewide proration applied to approved R-PEP awards.",
+"calc": "1 for the supplied 2024\u201325 extract; use the official factor for another run.",
+"statute": "TEC \u00a748.118 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.118",
+"funds_use": "Applies inside R-PEP only."
+},
+"RP_GRAD_ED": {
+"sof": "P16",
+"name": "Eligible disadvantaged R-PEP graduates",
+"desc": "Conditional funded graduate count for the R-PEP outcomes extension. No separate observations are available in the supplied bulk file.",
+"calc": "0 in the supplied 2024\u201325 benchmark; a positive scenario requires approved cohort data.",
+"statute": "TEC \u00a748.118 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.118",
+"funds_use": "Used only by RP_BONUS. Not an additional independent award."
+},
+"RP_GRAD_NON": {
+"sof": "P17",
+"name": "Eligible other R-PEP graduates",
+"desc": "Conditional funded graduate count for the R-PEP outcomes extension. No separate observations are available in the supplied bulk file.",
+"calc": "0 in the supplied 2024\u201325 benchmark; a positive scenario requires approved cohort data.",
+"statute": "TEC \u00a748.118 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.118",
+"funds_use": "Used only by RP_BONUS. Not an additional independent award."
+},
+"RP_GRAD_SP": {
+"sof": "P18",
+"name": "Eligible special-education R-PEP graduates",
+"desc": "Conditional funded graduate count for the R-PEP outcomes extension. No separate observations are available in the supplied bulk file.",
+"calc": "0 in the supplied 2024\u201325 benchmark; a positive scenario requires approved cohort data.",
+"statute": "TEC \u00a748.118 (2024\u201325)\nhttps://statutes.capitol.texas.gov/Docs/ED/htm/ED.48.htm#48.118",
+"funds_use": "Used only by RP_BONUS. Not an additional independent award."
+}
+}

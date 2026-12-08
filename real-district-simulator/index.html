@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Texas M&amp;O Funding Simulator — Real Districts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1>Texas M&amp;O Funding Simulator</h1>
+  <span class="sub">Real district data, SY 2024&ndash;25 &middot; 1,019 traditional ISDs</span>
+</header>
+
+<div class="layout">
+  <div class="panel-left" id="leftPanel">
+    <div class="district-select">
+      <label for="districtPicker">District</label>
+      <select id="districtPicker"></select>
+      <div class="district-meta" id="districtMeta"></div>
+    </div>
+    <div id="groupsHost"></div>
+  </div>
+  <div class="panel-right">
+    <div class="chart-card">
+      <h2>Total funding by program</h2>
+      <div class="note">Gross M&amp;O revenue (local + state + federal), stacked by source. Recapture is an outflow, not revenue, and is never shown here. A second bar appears once any input or formula weight differs from this district's real baseline.</div>
+      <div class="headline" id="headline"></div>
+      <div id="chartHost"></div>
+      <div class="legend" id="legendHost"></div>
+    </div>
+    <div class="report-card">
+      <h2>What changed</h2>
+      <div class="note">Nominal and percent difference from the district's real baseline.</div>
+      <table class="report" id="reportTable"></table>
+    </div>
+    <button class="reset-btn" id="resetBtn">Reset to district baseline</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="infobox" id="infoboxContent"></div>
+</div>
+
+<script src="formula-engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
