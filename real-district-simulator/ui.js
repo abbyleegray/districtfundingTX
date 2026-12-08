@@ -80,6 +80,12 @@ const GROUPS = [
       { code: 'SP_MAIN', dataKey: 'SP_MAIN', weightKey: 'w_SP_MAIN', note: 'ADA-based, additive only — not subtracted from regular-program ADA.' },
       { code: 'SP_ESY_W', dataKey: 'SP_ESY_W', weightKey: 'w_ESY' },
     ],
+    outputs: [
+      { code: 'SP_FTE', get: (r) => r.SP_FTE, fmt: fmtPlain },
+      { code: 'SP_GROSS', get: (r) => r.SP_GROSS, fmt: fmtDollar },
+      { code: 'ECI', get: (r) => r.ECI, fmt: fmtDollar },
+      { code: 'SPED', label: 'Special education allotment (final)', get: (r) => r.SPED, fmt: fmtDollar },
+    ],
   },
   {
     title: 'CTE (Career & Technical Education)',
@@ -90,6 +96,10 @@ const GROUPS = [
       { code: 'PTECH', dataKey: 'PTECH', weightKey: 'w_PTECH' },
       { code: 'NEWTECH', dataKey: 'NEWTECH', weightKey: 'w_NEWTECH' },
     ],
+    outputs: [
+      { code: 'CT_FTE', get: (r) => r.CT_FTE, fmt: fmtPlain },
+      { code: 'CTE', label: 'CTE allotment (final)', get: (r) => r.CTE, fmt: fmtDollar },
+    ],
   },
   {
     title: 'Dyslexia',
@@ -97,6 +107,7 @@ const GROUPS = [
       { code: 'DYS37', dataKey: 'DYS37', weightKey: 'w_DYS37' },
       { code: 'DYS43', dataKey: 'DYS43', weightKey: 'w_DYS43' },
     ],
+    outputs: [{ code: 'DYS', label: 'Dyslexia allotment (final)', get: (r) => r.DYS, fmt: fmtDollar }],
   },
   {
     title: 'Compensatory Education',
@@ -109,6 +120,10 @@ const GROUPS = [
       { code: 'PREG', dataKey: 'PREG', weightKey: 'w_PREG' },
       { code: 'SCE_RES', dataKey: 'SCE_RES', weightKey: 'w_SCE_RES' },
     ],
+    outputs: [
+      { code: 'SCE_POV', get: (r) => r.SCE_POV, fmt: fmtDollar },
+      { code: 'SCE', label: 'Compensatory education allotment (final)', get: (r) => r.SCE, fmt: fmtDollar },
+    ],
   },
   {
     title: 'Bilingual / English as a Second Language',
@@ -117,6 +132,7 @@ const GROUPS = [
       { code: 'BIL2', dataKey: 'BIL2', weightKey: 'w_BIL2' },
       { code: 'BIL3', dataKey: 'BIL3', weightKey: 'w_BIL3' },
     ],
+    outputs: [{ code: 'BIL', label: 'Bilingual/ESL allotment (final)', get: (r) => r.BIL, fmt: fmtDollar }],
   },
   {
     title: 'Public Education Grant & Early Education',
@@ -124,11 +140,21 @@ const GROUPS = [
       { code: 'PEG_ADA', dataKey: 'PEG_ADA', weightKey: 'w_PEG' },
       { code: 'K3_TARGET', dataKey: 'K3_TARGET', weightKey: 'w_EARLY' },
     ],
+    outputs: [
+      { code: 'PEG', label: 'Public Education Grant allotment', get: (r) => r.PEG, fmt: fmtDollar },
+      { code: 'EARLY', label: 'Early education allotment', get: (r) => r.EARLY, fmt: fmtDollar },
+    ],
   },
   {
     title: 'Gifted & Talented',
     vars: [
       { code: 'GT_N', dataKey: 'GT_N', weightKey: 'w_GT' },
+    ],
+    outputs: [
+      { code: 'GT_CAP', get: (r) => r.GT_CAP, fmt: fmtDollar },
+      { code: 'GT_PRORATED', get: (r) => r.GT_PRORATED, fmt: fmtDollar },
+      { code: 'GT_SET', get: (r) => r.GT_SET, fmt: fmtDollar },
+      { code: 'GT', label: 'Gifted & talented allotment (final)', get: (r) => r.GT, fmt: fmtDollar },
     ],
   },
   {
@@ -138,12 +164,17 @@ const GROUPS = [
       { code: 'CCMR_NON', dataKey: 'CCMR_NON', weightKey: 'rate_CCMR_NON' },
       { code: 'CCMR_SP', dataKey: 'CCMR_SP', weightKey: 'rate_CCMR_SP' },
     ],
+    outputs: [{ code: 'CCMR', label: 'CCMR outcomes bonus (final)', get: (r) => r.CCMR, fmt: fmtDollar }],
   },
   {
     title: 'Rural Pathway Excellence Partnership (R-PEP)',
     vars: [
       { code: 'RP_ED', dataKey: 'RP_ED', weightKey: 'w_RP_ED' },
       { code: 'RP_NON', dataKey: 'RP_NON', weightKey: 'w_RP_NON' },
+    ],
+    outputs: [
+      { code: 'RP_BONUS', get: (r) => r.RP_BONUS, fmt: fmtDollar },
+      { code: 'RPEP', label: 'R-PEP allotment (final)', get: (r) => r.RPEP, fmt: fmtDollar },
     ],
   },
   {
@@ -154,6 +185,7 @@ const GROUPS = [
       { code: 'TIA_R_N', dataKey: 'TIA_R_N', weightKey: 'TIA_R_RATE', weightLabel: 'Recognized rate ($/teacher, this district)', weightIsDistrictField: true },
       { code: 'TIA_FEE', dataKey: 'TIA_FEE', dollar: true },
     ],
+    outputs: [{ code: 'TIA', label: 'TIA allotment (final)', get: (r) => r.TIA, fmt: fmtDollar }],
   },
   {
     title: 'School Safety',
@@ -161,6 +193,7 @@ const GROUPS = [
       { code: 'SAFE_ADA', dataKey: 'SAFE_ADA', weightKey: 'rate_SAFETY_ADA' },
       { code: 'CAMPUSES', dataKey: 'CAMPUSES', weightKey: 'rate_SAFETY_CAMPUS' },
     ],
+    outputs: [{ code: 'SAFETY', label: 'School safety allotment (final)', get: (r) => r.SAFETY, fmt: fmtDollar }],
   },
   {
     title: 'Dropout Recovery, Residential Placement & Facilities',
@@ -172,6 +205,7 @@ const GROUPS = [
       { code: 'ASSESS', dataKey: 'ASSESS', dollar: true },
       { code: 'CERT', dataKey: 'CERT', dollar: true },
     ],
+    outputs: [{ code: 'DROP_RES', label: 'Dropout recovery & residential placement allotment (final)', get: (r) => r.DROP_RES, fmt: fmtDollar }],
   },
   {
     title: 'Transportation & Fast Growth',
@@ -183,10 +217,12 @@ const GROUPS = [
       { code: 'GROW', dataKey: 'GROW', dollar: true },
       { code: 'MENTOR', dataKey: 'MENTOR', dollar: true },
     ],
+    outputs: [{ code: 'TRAN', label: 'Transportation allotment (final)', get: (r) => r.TRAN, fmt: fmtDollar }],
   },
   {
     title: 'Available School Fund (ASF)',
     vars: [{ code: 'ASF_ADA', dataKey: 'ASF_ADA', weightKey: 'ASF_RATE' }],
+    outputs: [{ code: 'ASF', label: 'ASF distribution (final)', get: (r) => r.ASF, fmt: fmtDollar }],
   },
   {
     title: 'Property Value & Tax Rate',
@@ -199,6 +235,21 @@ const GROUPS = [
       { code: 'LEASE_LOCAL', dataKey: 'LEASE_LOCAL', dollar: true },
       { code: 'TIF_LOCAL', dataKey: 'TIF_LOCAL', dollar: true },
       { code: 'REFUND', dataKey: 'REFUND', dollar: true },
+    ],
+    outputs: [
+      { code: 'L', label: 'Total local M&O collections (adjusted)', get: (r) => r.L, fmt: fmtDollar },
+      { code: 'C1', label: 'Tier One local collections', get: (r) => r.C1, fmt: fmtDollar },
+      { code: 'F', label: 'Local fund assignment (Tier One)', get: (r) => r.F, fmt: fmtDollar },
+      { code: 'S1', label: 'Tier One state aid', get: (r) => r.S1, fmt: fmtDollar },
+      { code: 'g_rate', label: 'Golden-penny rate', get: (r) => r.g_rate, fmt: fmtRate },
+      { code: 'c_rate', label: 'Copper-penny rate', get: (r) => r.c_rate, fmt: fmtRate },
+      { code: 'Cg', label: 'Golden-penny local collections', get: (r) => r.Cg, fmt: fmtDollar },
+      { code: 'Eg', label: 'Golden-penny guaranteed entitlement', get: (r) => r.Eg, fmt: fmtDollar },
+      { code: 'Sg', label: 'Golden-penny state aid', get: (r) => r.Sg, fmt: fmtDollar },
+      { code: 'Cc', label: 'Copper-penny local collections', get: (r) => r.Cc, fmt: fmtDollar },
+      { code: 'Ec', label: 'Copper-penny guaranteed entitlement', get: (r) => r.Ec, fmt: fmtDollar },
+      { code: 'Sc', label: 'Copper-penny state aid', get: (r) => r.Sc, fmt: fmtDollar },
+      { code: 'S2', label: 'Tier Two state aid (final, golden + copper)', get: (r) => r.S2, fmt: fmtDollar },
     ],
   },
   {
@@ -215,8 +266,74 @@ const GROUPS = [
       { code: 'UIL_N', dataKey: 'UIL_N' },
       { code: 'TXFIRST', dataKey: 'TXFIRST', dollar: true },
     ],
+    outputs: [
+      { code: 'REFUND_AID', get: (r) => r.REFUND_AID, fmt: fmtDollar },
+      { code: 'SAIM', get: (r) => r.SAIM, fmt: fmtDollar },
+      { code: 'OER', get: (r) => r.OER, fmt: fmtDollar },
+      { code: 'OER_N', get: (r) => r.OER_N, fmt: fmtPlain },
+      { code: 'UIL', get: (r) => r.UIL, fmt: fmtDollar },
+      { code: 'ATTEND_SOLD', get: (r) => r.ATTEND_SOLD, fmt: fmtDollar },
+      { code: 'TSBVI_COMP', get: (r) => r.TSBVI_COMP, fmt: fmtDollar },
+      { code: 'TSD_COMP', get: (r) => r.TSD_COMP, fmt: fmtDollar },
+      { code: 'OTHER_ADJ', get: (r) => r.OTHER_ADJ, fmt: fmtDollar },
+      { code: 'O', label: 'Other Programs total (final)', get: (r) => r.O, fmt: fmtDollar },
+    ],
+  },
+  {
+    title: 'Recapture (Robin Hood)',
+    vars: [],
+    outputs: [
+      { code: 'R1', get: (r) => r.R1, fmt: fmtDollar },
+      { code: 'R2', get: (r) => r.R2, fmt: fmtDollar },
+      { code: 'CAD_CREDIT', get: (r) => r.CAD_CREDIT, fmt: fmtDollar },
+      { code: 'CREDRECAP', get: (_r, inputs) => inputs.CREDRECAP ?? 0, fmt: fmtDollar },
+      { code: 'R', label: 'Recapture owed (final)', get: (r) => r.R, fmt: fmtDollar },
+    ],
+  },
+  {
+    title: 'Bottom-Line Totals',
+    vars: [],
+    outputs: [
+      { code: 'FSP_OPS', get: (r) => r.FSP_OPS, fmt: fmtDollar },
+      { code: 'IMTF', get: (r) => r.IMTF, fmt: fmtDollar },
+      { code: 'FSF', get: (r) => r.FSF, fmt: fmtDollar },
+      { code: 'ASF_FUND', get: (r) => r.ASF_FUND, fmt: fmtDollar },
+      { code: 'STATE_MO', get: (r) => r.STATE_MO, fmt: fmtDollar },
+      { code: 'REV_MO', label: 'Total gross M&O revenue (state + local, final)', get: (r) => r.REV_MO, fmt: fmtDollar },
+      { code: 'REV_CORE', get: (r) => r.REV_CORE, fmt: fmtDollar },
+      { code: 'REV_PER_STUDENT', get: (r) => r.REV_PER_STUDENT, fmt: fmtDollar },
+      { code: 'FEDERAL', get: (_r, inputs) => inputs.FEDERAL ?? 0, fmt: fmtDollar },
+      { code: 'REV_WITH_FEDERAL', label: 'Total resources including federal funds', get: (r) => r.REV_WITH_FEDERAL, fmt: fmtDollar },
+    ],
   },
 ];
+
+// Inserted first so the base-allotment/sparsity mechanics that every later program group
+// depends on (b_adj, REG/SM, B, T1, W) are explained before those groups reference them.
+GROUPS.unshift({
+  title: 'Tier One Formula Mechanics',
+  vars: [],
+  outputs: [
+    { code: 'r', get: (r) => r.r, fmt: fmtPlain },
+    { code: 'A_PREV', get: (_r, inputs) => inputs.A_PREV ?? 0, fmt: fmtPlain },
+    { code: 'DIST30', get: (_r, inputs) => fmtBool(inputs.DIST30), fmt: (v) => v },
+    { code: 'SPARSE_FLOOR', get: (r) => r.SPARSE_FLOOR, fmt: fmtPlain },
+    { code: 'r_pay', get: (r) => r.r_pay, fmt: fmtPlain },
+    { code: 'EXTRA_SMALL', get: (r) => fmtBool(r.EXTRA_SMALL), fmt: (v) => v },
+    { code: 'BORDER_K4', get: (r) => fmtBool(r.BORDER_K4), fmt: (v) => v },
+    { code: 'b', label: 'Basic allotment (as adjusted for this district)', get: (r) => r.b, fmt: fmtDollar },
+    { code: 's_small', get: (r) => r.s_small, fmt: fmtDollar },
+    { code: 'K12', get: (r) => fmtBool(r.K12), fmt: (v) => v },
+    { code: 's_mid', get: (r) => r.s_mid, fmt: fmtDollar },
+    { code: 's', label: 'Size addition (selected)', get: (r) => r.s, fmt: fmtDollar },
+    { code: 'b_adj', get: (r) => r.b_adj, fmt: fmtDollar },
+    { code: 'REG', label: 'Regular program allotment', get: (r) => r.REG, fmt: fmtDollar },
+    { code: 'SM', label: 'Small/mid-size allotment', get: (r) => r.SM, fmt: fmtDollar },
+    { code: 'B', label: 'Tier One program subtotal', get: (r) => r.B, fmt: fmtDollar },
+    { code: 'T1', label: 'Tier One total cost', get: (r) => r.T1, fmt: fmtDollar },
+    { code: 'W', get: (r) => r.W, fmt: fmtPlain },
+  ],
+});
 
 function fmtMoney(v) {
   return '$' + Math.round(v).toLocaleString('en-US');
@@ -302,6 +419,7 @@ function sliderBounds(baselineValue, maxMult) {
 function renderGroups() {
   const host = document.getElementById('groupsHost');
   host.innerHTML = '';
+  READONLY_UPDATERS = [];
 
   // District basics card: attendance rate (fixes the "A as raw-number slider" bug) + enrollment
   const basics = document.createElement('div');
@@ -332,8 +450,24 @@ function renderGroups() {
     gDiv.querySelector('.group-head').onclick = () => gDiv.classList.toggle('open');
     const body = gDiv.querySelector('.group-body');
     grp.vars.forEach((v) => body.appendChild(renderVarCard(v)));
+    if (grp.outputs && grp.outputs.length) {
+      if (grp.vars.length) {
+        const divider = document.createElement('div');
+        divider.className = 'output-divider';
+        divider.textContent = 'How this turns into funding (not adjustable)';
+        body.appendChild(divider);
+      }
+      grp.outputs.forEach((o) => body.appendChild(readonlyRow(o.code, o.label || VAR_GUIDE[o.code]?.name || o.code, o.get, o.fmt)));
+    }
     host.appendChild(gDiv);
   });
+
+  updateReadonlyRows();
+}
+
+function updateReadonlyRows() {
+  const cur = computeResult(currentInputs, currentWeights, currentOpts());
+  READONLY_UPDATERS.forEach((fn) => fn(cur, currentInputs));
 }
 
 function attendanceRow(code, label, getVal, setVal) {
@@ -357,6 +491,43 @@ function attendanceRow(code, label, getVal, setVal) {
     setVal(v);
   };
   return row;
+}
+
+// ---------- Read-only rows: formula values that aren't sliders, shown live for teaching ----------
+// Registered updaters re-run on every renderAll() so these values track slider changes just
+// like the editable rows, without needing their own input control.
+let READONLY_UPDATERS = [];
+
+function readonlyRow(code, label, getVal, fmt) {
+  const row = document.createElement('div');
+  row.className = 'var-row readonly-row';
+  const guide = VAR_GUIDE[code] || {};
+  row.innerHTML = `
+    <div class="var-row-top">
+      <div class="var-label"><button class="info-btn" data-code="${code}">i</button>${label}</div>
+      <span class="var-value"></span>
+    </div>
+  `;
+  row.querySelector('.info-btn').onclick = () => showInfo(code, guide);
+  const valLabel = row.querySelector('.var-value');
+  const update = (cur, inputs) => {
+    valLabel.textContent = fmt(getVal(cur, inputs));
+  };
+  READONLY_UPDATERS.push(update);
+  return row;
+}
+
+function fmtBool(v) {
+  return v ? 'Yes' : 'No';
+}
+function fmtDollar(v) {
+  return fmtMoney(v);
+}
+function fmtPlain(v) {
+  return fmtNum(v, 2);
+}
+function fmtRate(v) {
+  return Number(v).toFixed(4);
 }
 
 function numberRow(code, label, getVal, bounds, setVal, opts = {}) {
@@ -459,6 +630,7 @@ function renderAll() {
   renderDistrictMeta();
   renderChart();
   renderReport();
+  updateReadonlyRows();
 }
 
 function renderChart() {

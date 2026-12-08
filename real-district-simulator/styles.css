@@ -159,6 +159,19 @@ input[type='range'] { width: 100%; accent-color: var(--brick); height: 4px; }
 .weight-slider input[type='range'] { accent-color: var(--gold); }
 .weight-value { color: var(--gold) !important; }
 
+.output-divider {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--slate);
+  margin: 10px 0 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.readonly-row { padding: 4px 0; }
+.readonly-row .var-label { color: var(--slate); font-weight: 400; }
+.readonly-row .var-value { color: var(--slate); font-weight: 500; }
+
 .chart-card, .report-card {
   background: var(--panel-bg);
   border: 1px solid var(--line);

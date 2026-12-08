@@ -1,0 +1,18 @@
+{
+  "FEDERAL": {
+    "sof": "n/a",
+    "name": "Federal funding",
+    "desc": "Your district's real, reported federal revenue for the year — Title I, IDEA special-education grants, school nutrition reimbursements, and similar programs. It's shown for context so you can see the full funding picture, but it isn't part of the state's Foundation School Program formula and doesn't respond to any of this simulator's sliders.",
+    "calc": "(reported: FEDERAL_REVENUE) — this district's real federal revenue, SY2024–25.",
+    "statute": "Not part of TEC Chapter 48 (state school finance); governed by the individual federal program's own statute (e.g. ESEA Title I, IDEA).",
+    "funds_use": "Restricted to the specific federal program's purposes; not general-purpose M&O funds."
+  },
+  "REV_WITH_FEDERAL": {
+    "sof": "n/a",
+    "name": "Total resources including federal funds",
+    "desc": "Your total state-plus-local operating revenue, plus your district's real reported federal funding (Title I, IDEA, school nutrition, and similar programs) layered on top, for a complete picture of all the money your district actually has to work with — not just what the state funding formula generates.",
+    "calc": "REV_MO + FEDERAL",
+    "statute": "Not part of TEC Chapter 48; a combined total for display purposes only.",
+    "funds_use": "Same uses as its two components — flexible state/local M&O funds plus restricted federal program funds."
+  }
+}

@@ -10,6 +10,7 @@ import openpyxl
 SRC = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'source-data', 'GUIDEforVARs.xlsx')
 OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'var-guide.json')
 OVERRIDES = os.path.join(os.path.dirname(__file__), 'desc_overrides.json')
+EXTRA_VARS = os.path.join(os.path.dirname(__file__), 'extra_vars.json')
 
 wb = openpyxl.load_workbook(SRC, data_only=True, read_only=True)
 ws = wb['SOF variable guide']
@@ -30,6 +31,12 @@ for row in rows[1:]:
         'statute': rec['statute'],
         'funds_use': rec['funds_use'],
     }
+
+# A few variables (e.g. FEDERAL, REV_WITH_FEDERAL) aren't rows in the source spreadsheet at
+# all -- they're added later in the pipeline -- so they need full entries, not just a desc override.
+with open(EXTRA_VARS) as f:
+    extra_vars = json.load(f)
+out.update(extra_vars)
 
 with open(OVERRIDES) as f:
     overrides = json.load(f)
