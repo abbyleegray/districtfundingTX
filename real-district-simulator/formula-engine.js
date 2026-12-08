@@ -265,6 +265,7 @@ function calculateDistrict(d, weights = {}, opts = {}) {
   const HOM_CEIL = num(d.HOM_CEIL), HOM_EXEMPT = num(d.HOM_EXEMPT), COMP_AID = num(d.COMP_AID);
   const SAIM = 40 * N;
   const OER = num(d.OER_RAW); // OER_N = OER_RAW/20, OER = 20*OER_N -> algebraically OER_RAW
+  const OER_N = OER / 20;
   const UIL_N = num(d.UIL_N);
   const UIL = 1500 * UIL_N;
   const TXFIRST = num(d.TXFIRST);
@@ -285,13 +286,14 @@ function calculateDistrict(d, weights = {}, opts = {}) {
   const REV_WITH_FEDERAL = REV_MO + FEDERAL;
 
   return {
-    A, N, V, t, tr, mcr, r, SPARSE_FLOOR, r_pay, b, EXTRA_SMALL, BORDER_K4, s_small, s_mid, s, b_adj,
+    A, N, V, t, tr, mcr, r, SP_FTE, CT_FTE, SPARSE_FLOOR, r_pay, b, EXTRA_SMALL, BORDER_K4, s_small, s_mid, s, b_adj, K12,
     REG, SM, ESY, SP_GROSS, ECI, SPED, DYS, SCE_POV, SCE, BIL, CTE, PEG, EARLY,
-    GT_CAP, GT_PRORATED, GT_SET, GT, CCMR, GROW, TIA, MENTOR, SAFETY, RPEP,
+    GT_CAP, GT_PRORATED, GT_SET, GT, CCMR, GROW, TIA, MENTOR, SAFETY, RPEP, RP_BONUS,
     B, TRAN, NIFA, DROP_RES, TUITION, ASSESS, CERT, T1,
     F, ASF, S1, W, g_rate, c_rate, L, C1, Cg, Cc, dtr_g, dtr_c, Eg, Lg, Sg, Ec, Lc, Sc, S2,
     R1, R2, CAD_CREDIT, R, O, FSP_OPS, IMTF, FSF, ASF_FUND, STATE_MO, REV_MO, REV_CORE, REV_PER_STUDENT,
     FEDERAL, REV_WITH_FEDERAL,
+    REFUND_AID, SAIM, OER, OER_N, UIL, ATTEND_SOLD, TSBVI_COMP, TSD_COMP, OTHER_ADJ,
     CAMPUSES,
   };
 }
